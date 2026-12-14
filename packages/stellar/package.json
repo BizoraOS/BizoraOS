@@ -19,12 +19,15 @@
     "dev": "tsdown --watch",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run",
-    "clean": "rimraf dist .turbo"
+    "test": "vitest run --exclude \"**/*.testnet.test.ts\"",
+    "clean": "rimraf dist .turbo",
+    "test:testnet": "vitest run testnet"
   },
   "dependencies": {
+    "@stellar/stellar-sdk": "catalog:",
     "@stellaros/types": "workspace:*",
-    "@stellaros/utils": "workspace:*"
+    "@stellaros/utils": "workspace:*",
+    "zod": "catalog:"
   },
   "devDependencies": {
     "@stellaros/config": "workspace:*",
