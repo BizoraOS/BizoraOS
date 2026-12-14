@@ -3,25 +3,25 @@ import { SESSION_HINT_COOKIE } from "@/lib/auth/session-hint";
 
 /**
  * Optimistic route protection (ADR 0007): sends visitors without the session-hint
- * cookie to /sign-in before a signed-in page renders. This is a UX redirect, not a
+ * cookie to /login before a signed-in page renders. This is a UX redirect, not a
  * security boundary: the pages render no tenant data on the server, and every read and
  * write is checked by Firestore rules or the API against a verified ID token.
  *
- * The sign-in page must accept `next` only as a same-origin path ("/..." but not
- * "//..."), or it becomes an open redirect.
+ * /login validates `next` (safeNextPath in features/auth/redirect.ts) so it can't be
+ * used as an open redirect.
  */
 export function proxy(request: NextRequest): NextResponse {
   if (request.cookies.get(SESSION_HINT_COOKIE)?.value === "1") {
     return NextResponse.next();
   }
-  const signIn = new URL("/sign-in", request.url);
+  const login = new URL("/login", request.url);
   const { pathname, search } = request.nextUrl;
-  signIn.searchParams.set("next", `${pathname}${search}`);
-  return NextResponse.redirect(signIn);
+  login.searchParams.set("next", `${pathname}${search}`);
+  return NextResponse.redirect(login);
 }
 
-// Signed-in routes from docs/design/ux.md (§ Routes). Public routes (/, /sign-in,
-// /sign-up, /reset-password, /invite, /pay, /legal) are not listed. Matchers must be
+// Signed-in routes from docs/design/ux.md (§ Sitemap). Public routes (/, /login,
+// /sign-up, /forgot-password, /invite, /pay, /legal) are not listed. Matchers must be
 // literals so Next.js can analyse them at build time.
 export const config = {
   matcher: [

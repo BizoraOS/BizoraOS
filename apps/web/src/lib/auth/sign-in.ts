@@ -7,6 +7,7 @@ import {
   signInWithPopup,
   type UserCredential,
 } from "firebase/auth";
+import { env } from "@/lib/env";
 import { auth } from "@/lib/firebase";
 
 /*
@@ -44,6 +45,13 @@ export function signInWithGoogle(): Promise<UserCredential> {
   return signInWithPopup(auth, provider);
 }
 
+/**
+ * Emails a reset link. The user sets the new password on Firebase's reset page, whose
+ * "Continue" button brings them back to /login. With email enumeration protection on,
+ * this succeeds even when no account uses the email.
+ */
 export function sendPasswordReset(email: string): Promise<void> {
-  return sendPasswordResetEmail(auth, email);
+  return sendPasswordResetEmail(auth, email, {
+    url: new URL("/login", env.NEXT_PUBLIC_APP_URL).toString(),
+  });
 }
