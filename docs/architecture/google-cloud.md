@@ -85,12 +85,32 @@ Clients never access the bucket directly (`infra/storage.rules` denies all).
 The API checks the request, then returns a V4 signed URL valid for 15 minutes
 by default (7 days at most):
 
-- `createUploadUrl(path, contentType)`: the client `PUT`s the file with exactly
-  that `Content-Type` header.
+- `createUploadUrl(path, contentType, { maxBytes })`: the client `PUT`s the
+  file with exactly that `Content-Type` header (and, with `maxBytes`,
+  `x-goog-content-length-range: 0,<maxBytes>`, so larger files are rejected).
+- `getMetadata(path)`: size and type of an uploaded object, checked before it
+  is used.
 - `createDownloadUrl(path)`: the client `GET`s the file.
 
 Object paths must start with `businesses/{businessId}/`, taken from the
 session, never from client input alone (AGENTS.md, multi-tenancy).
+
+**Browser uploads need bucket CORS.** The web app `PUT`s logos straight to the
+signed URL, so the bucket must allow the web origin. Set it once per
+environment (not yet in `scripts/gcp-setup.sh`):
+
+```json
+[
+  {
+    "origin": ["https://app.example.com"],
+    "method": ["PUT"],
+    "responseHeader": ["Content-Type", "x-goog-content-length-range"],
+    "maxAgeSeconds": 3600
+  }
+]
+```
+
+`gcloud storage buckets update gs://$BUCKET --cors-file=cors.json`
 
 **Signing needs a service account.** A V4 URL is signed with a service
 account's key. On Cloud Run the runtime service account has no key file, so

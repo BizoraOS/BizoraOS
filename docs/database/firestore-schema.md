@@ -146,26 +146,32 @@ the server time, and only while `readAt == null`. Create: API.
 
 **Path:** `businesses/{businessId}`. **Schema:** `BusinessSchema`.
 
-| Field               | Type                                                   | Notes                                                 |
-| ------------------- | ------------------------------------------------------ | ----------------------------------------------------- |
-| `name`              | string                                                 | Trading name                                          |
-| `legalName`         | string \| null                                         |                                                       |
-| `country`           | ISO 3166-1 alpha-2                                     | `"NG"`                                                |
-| `timezone`          | IANA zone                                              | `"Africa/Lagos"`; drives due dates and reminder times |
-| `defaultCurrency`   | currency code                                          | `"USD"`, `"USDC"`                                     |
-| `logoPath`          | string \| null                                         | Cloud Storage path, served via signed URL             |
-| `address`           | Address \| null                                        | `{ line1, line2, city, region, postalCode, country }` |
-| `taxId`             | string \| null                                         |                                                       |
-| `invoiceSettings`   | `{ numberPrefix, defaultDueDays, footerNote }`         |                                                       |
-| `ownerUid`          | uid                                                    | Current owner                                         |
-| `status`            | `active` \| `suspended`                                |                                                       |
-| `kycStatus`         | `not_started` \| `pending` \| `verified` \| `rejected` | Withdrawals require `verified`                        |
-| `plan`              | `free`                                                 |                                                       |
-| audit + soft delete |                                                        | Owner can delete (soft)                               |
+| Field                   | Type                                                                                         | Notes                                                 |
+| ----------------------- | -------------------------------------------------------------------------------------------- | ----------------------------------------------------- |
+| `name`                  | string                                                                                       | Trading name                                          |
+| `type`                  | `agency` \| `freelancer` \| `consulting` \| `software` \| `ecommerce` \| `retail` \| `other` | Asked in onboarding                                   |
+| `legalName`             | string \| null                                                                               |                                                       |
+| `country`               | ISO 3166-1 alpha-2                                                                           | `"NG"`                                                |
+| `timezone`              | IANA zone                                                                                    | `"Africa/Lagos"`; drives due dates and reminder times |
+| `defaultCurrency`       | currency code                                                                                | `"USD"`, `"USDC"`                                     |
+| `logoPath`              | string \| null                                                                               | Cloud Storage path, served via signed URL             |
+| `address`               | Address \| null                                                                              | `{ line1, line2, city, region, postalCode, country }` |
+| `taxId`                 | string \| null                                                                               |                                                       |
+| `invoiceSettings`       | `{ numberPrefix, defaultDueDays, footerNote }`                                               |                                                       |
+| `ownerUid`              | uid                                                                                          | Current owner                                         |
+| `status`                | `active` \| `suspended`                                                                      |                                                       |
+| `kycStatus`             | `not_started` \| `pending` \| `verified` \| `rejected`                                       | Withdrawals require `verified`                        |
+| `plan`                  | `free`                                                                                       |                                                       |
+| `teamSize`              | `just_me` \| `2_5` \| `6_20` \| `21_plus` \| null                                            | Onboarding step 2; personalises the dashboard         |
+| `goals`                 | (`invoicing` \| `payments` \| `inventory`)[]                                                 | Onboarding step 2: what the owner wants to do first   |
+| `onboardingStep`        | `team` \| `payments` \| `done`                                                               | Where the owner resumes onboarding                    |
+| `onboardingCompletedAt` | timestamp \| null                                                                            | Set when onboarding finishes                          |
+| audit + soft delete     |                                                                                              | Owner can delete (soft)                               |
 
 ```json
 {
   "name": "Adaeze Studio",
+  "type": "agency",
   "legalName": "Adaeze Studio Ltd",
   "country": "NG",
   "timezone": "Africa/Lagos",
@@ -182,6 +188,10 @@ the server time, and only while `readAt == null`. Create: API.
   "status": "active",
   "kycStatus": "not_started",
   "plan": "free",
+  "teamSize": "6_20",
+  "goals": ["invoicing", "payments"],
+  "onboardingStep": "done",
+  "onboardingCompletedAt": "…",
   "createdAt": "…",
   "updatedAt": "…",
   "createdBy": "uOwner123",

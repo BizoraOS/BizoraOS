@@ -1,8 +1,8 @@
 # UX specification
 
 - **Status:** Design. Built so far: the app shell (`/`), the theme,
-  `/dev/components`, `/login`, `/signup`, `/forgot-password` and
-  `/verify-email`.
+  `/dev/components`, `/login`, `/signup`, `/forgot-password`,
+  `/verify-email`, `/onboarding` and a placeholder `/dashboard`.
 - **Date:** 2026-12-07
 - **Related:** [PRD](../roadmap/prd.md), [API spec](../api/api-spec.md),
   [agents](../agents/agents.md), [AGENTS.md → UI](../../AGENTS.md).
@@ -208,18 +208,21 @@ an input):
    inbox". The page notices the link was clicked (it checks every 5 s while
    visible) and continues to onboarding. A "Resend" button is available after
    30 s, also across reloads.
-4. **Onboarding step 1, Business (`/onboarding`)**: business name, country
-   (pre-filled from the browser locale, e.g. Nigeria), currency you invoice in
-   (USD or USDC; helper text explains USDC), timezone (pre-filled). Logo is
-   optional and can be skipped. A live invoice preview shows on the right
-   (desktop) or below (mobile).
-5. **Onboarding step 2, USDC wallet**: "We're setting up your USDC wallet so
-   clients can pay you." It shows progress (provisioning, usually under
-   10 s), then **"Ready to receive USDC ✓"** with a "What is USDC?" tooltip.
-   On failure: "We couldn't finish setting up your wallet. We'll keep trying;
-   you can continue and create invoices meanwhile."
-6. **Onboarding step 3, Team (optional)**: invite by email as Admin or Member,
-   with a one-line description of each role. **Skip for now** is prominent.
+4. **Onboarding step 1, Business (`/onboarding`)**: business name, type,
+   country (pre-filled from the browser locale, e.g. Nigeria), currency you
+   invoice in (USD or USDC; helper text explains USDC). The time zone comes
+   from the browser. Logo is optional and can be skipped. A live invoice
+   preview shows on the right (desktop) or in a sheet (mobile).
+5. **Onboarding step 2, Team**: team size and what to do first, which
+   personalise the dashboard.
+6. **Onboarding step 3, Payments**: USDC explained in plain words. Creating
+   the USDC wallet ships in Phase 4: until then the wallet card says **Coming
+   next** and the owner continues with **Skip for now**. When it ships: "We're
+   setting up your USDC wallet so clients can pay you." It shows progress
+   (usually under 10 s), then **"Ready to receive USDC ✓"**. On failure: "We
+   couldn't finish setting up your wallet. We'll keep trying; you can continue
+   and create invoices meanwhile." Then a **Done** screen with next steps.
+   Inviting the team is a next step, not an onboarding step.
 7. **Dashboard**: the first-run empty state offers two primary paths:
    **Create your first invoice** and **Describe it to the Invoice Agent**.
 8. **Create invoice (`/invoices/new`)**:
@@ -363,19 +366,33 @@ Common states, unless a page says otherwise:
 
 ### Onboarding `/onboarding`
 
-- **Purpose:** create the business and USDC wallet; optionally invite the team.
-- **Layout:** a progress indicator ("Step 1 of 3") at top. Form on the left,
-  live preview on the right (an invoice preview for step 1, wallet status for
-  step 2). **Back** and **Continue** at the bottom.
-- **Components:** `Progress`, `Field`, `Input`, `Select` (country, currency,
-  timezone), `Card`, `Button`, `Tooltip` ("What is USDC?").
-- **Empty:** n/a.
-- **Loading:** wallet step shows a status checklist ("Creating wallet ✓ ·
-  Enabling USDC …").
-- **Error:** business save fails → inline `Alert`, data kept. Wallet
-  provisioning fails → a non-blocking message (see flow 3.1, step 5).
-- **Mobile:** one step per screen; the preview collapses into a "Preview"
-  button that opens a `Sheet`.
+- **Purpose:** create the business and personalise the app; set up payments.
+- **Steps:** a progress indicator ("Step 1 of 4": Business, Team, Payments,
+  Done) at the top.
+  1. **Business:** name, type, country (pre-filled from the browser locale),
+     currency you invoice in (USDC or USD, with helper text explaining USDC),
+     optional logo (PNG, JPEG or SVG up to 1 MB, uploaded to Cloud Storage
+     through a signed URL). The time zone comes from the browser. A live
+     invoice preview shows on the right (desktop) or behind a "Preview
+     invoice" button that opens a `Sheet` (mobile). **Continue** creates the
+     business (`POST /v1/businesses`).
+  2. **Team:** team size and what to do first (send invoices, get paid in
+     USDC, track inventory), which order the dashboard's next steps.
+  3. **Payments:** USDC explained in plain words, then the USDC wallet card,
+     shown as **Coming next** until Phase 4, and **Skip for now**.
+  4. **Done:** next steps ordered by the chosen goals, and **Go to
+     dashboard**.
+- **Resuming:** step 1's answers are kept as a draft in the browser until the
+  business exists; after that each step is saved on the business
+  (`onboardingStep`), and returning owners continue where they stopped.
+- **Redirects:** a signed-in user with no business, or an owner whose active
+  business hasn't finished onboarding, is always sent here (the `(dashboard)`
+  layout). `/onboarding?new=1` adds another business.
+- **Components:** `Field`, `Input`, `Select`, `Checkbox`, `Card`, `Badge`,
+  `Button`, `Sheet`, `LoadingState`.
+- **Error:** business save fails → inline error, answers kept. Logo upload
+  fails → a toast ("You can add it later in Settings"); onboarding continues.
+- **Mobile:** one column; the preview opens in a `Sheet`.
 
 ### Dashboard `/dashboard`
 
