@@ -137,6 +137,7 @@ const examples = [
     BusinessSchema,
     {
       name: "Adaeze Studio",
+      type: "agency",
       legalName: "Adaeze Studio Ltd",
       country: "NG",
       timezone: "Africa/Lagos",
@@ -153,6 +154,10 @@ const examples = [
       status: "active",
       kycStatus: "not_started",
       plan: "free",
+      teamSize: "6_20",
+      goals: ["invoicing", "payments"],
+      onboardingStep: "done",
+      onboardingCompletedAt: at,
       ...audit,
       ...live,
     },
