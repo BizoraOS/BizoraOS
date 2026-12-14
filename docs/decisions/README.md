@@ -12,6 +12,7 @@ write a new ADR that supersedes the old one; never rewrite history.
 | [0004](0004-stellar-usdc-payments.md)        | USDC on Stellar for payments                         | Accepted |
 | [0005](0005-stellar-key-custody.md)          | Server-side key custody with KMS and human approval  | Accepted |
 | [0006](0006-web-reads-firestore-directly.md) | Web reads Firestore directly; all writes via the API | Accepted |
+| [0007](0007-web-route-protection.md)         | Optimistic proxy redirect instead of session cookies | Accepted |
 
 Smaller choices made along the way are recorded in [AGENTS.md](../../AGENTS.md)
 and in commit messages: TypeScript 6 until tooling supports 7, tsdown for

@@ -203,7 +203,7 @@ sequenceDiagram
   W->>FA: signIn…()
   FA-->>W: ID token (claims: biz map)
   W->>A: GET /v1/me (Bearer ID token)
-  A->>FA: verifyIdToken (checks revocation)
+  A->>FA: verifyIdToken
   A->>FS: read users/{uid}, memberships
   alt first login
     A->>FS: create users/{uid}
@@ -418,9 +418,10 @@ Target: an invoice shows **Paid within 10 s** of ledger close (PRD 3.3/4.1).
 
 ## 9. Security
 
-- **Identity:** Firebase Auth. The API verifies ID tokens, including
-  revocation, on every request. Sensitive actions (withdrawals, role changes)
-  require recent sign-in.
+- **Identity:** Firebase Auth. The API verifies ID tokens on every request,
+  and revocation on sensitive (🔒) requests. Sensitive actions (withdrawals,
+  role changes) require recent sign-in. Web route protection:
+  [ADR 0007](../decisions/0007-web-route-protection.md).
 - **Tenancy:** enforced in API code and in Firestore rules, with rules unit
   tests in CI.
 - **App Check:** Firebase App Check (reCAPTCHA Enterprise) on Firestore and the

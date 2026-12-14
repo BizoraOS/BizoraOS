@@ -1,8 +1,9 @@
 # API specification (services/api)
 
 - **Status:** Specification. Implemented so far: `GET /health`, Swagger at
-  `/docs` (non-production), the error envelope, request ids, CORS, Helmet and
-  rate limiting. Every `/v1` endpoint below is to be built.
+  `/docs` (non-production), the error envelope, request ids, CORS, Helmet,
+  rate limiting, the auth guards and decorators below, and `GET /v1/me`. The
+  other `/v1` endpoints are to be built.
 - **Date:** 2026-12-07
 - **Related:** [AGENTS.md](../../AGENTS.md),
   [system architecture](../architecture/system-architecture.md),
@@ -36,21 +37,28 @@ X-Firebase-AppCheck: <token>         # required in production
 ```
 
 - **`FirebaseAuthGuard`** (global) verifies the ID token with the Admin SDK
-  (`verifyIdToken(token, checkRevoked: true)`). It attaches
-  `request.user = { uid, email, claims, authTime }`. Endpoints marked
-  **Public** opt out with a `@Public()` decorator.
+  and attaches `request.user = { uid, email, claims, authTime, … }`
+  (`@CurrentUser()`). Endpoints marked **Public** opt out with a `@Public()`
+  decorator. Revocation (`checkRevoked: true`, an extra call to Firebase Auth)
+  is checked only on **sensitive endpoints** (🔒, `@Sensitive()`); elsewhere a
+  revoked token works until it expires, at most an hour.
 - **`BusinessGuard`** reads `X-Business-Id`, validates it with
   `BusinessIdSchema`, and resolves the caller's role:
   1. it takes the role from the token's custom claim `biz[businessId]`;
-  2. for **sensitive endpoints** (marked 🔒), it also re-reads
+  2. for **sensitive endpoints** (marked 🔒), it instead reads
      `businesses/{id}/members/{uid}`. Claims can lag a removal until the token
-     refreshes, so money and role changes never rely on claims alone.
+     refreshes, so money and role changes never rely on claims alone. It also
+     reads the membership when the claim is missing (a user who just joined).
 
-  The guard sets `request.business = { id, role }`. Services take the
-  `businessId` **only** from here, never from the URL or body.
+  The guard sets `request.business = { id, role }` (`@CurrentBusiness()`).
+  Services take the `businessId` **only** from here, never from the URL or
+  body. It runs only on endpoints with `@Roles()`.
 
-- **`RolesGuard`** enforces `@Roles("owner" | "admin" | "member")` per endpoint.
-  Roles are ordered owner > admin > member.
+- **`RolesGuard`** enforces `@Roles(minimum)` per endpoint, where `minimum` is
+  `"member"` (M), `"admin"` (A) or `"owner"` (O). Roles are ordered owner >
+  admin > member, so `@Roles("admin")` admits admins and owners.
+- The three guards are global, in this order: auth, business, roles
+  (`services/api/src/common/guards`).
 - **`RecentAuthGuard`** (🔐) requires the token's `auth_time` to be within the
   last **5 minutes**, for withdrawals, approving money movement and role
   changes. The client re-authenticates and retries.
@@ -171,10 +179,10 @@ Endpoint-specific codes are listed per endpoint and collected in
 
 ### Me
 
-| Phase | Endpoint                                | Role | Request                                                                               | Response                                                                            | Errors |
-| ----- | --------------------------------------- | ---- | ------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- | ------ |
-| MVP   | `GET /v1/me`                            | User |                                                                                       | `Me = { user: apiResource(UserSchema), memberships: { businessId, name, role }[] }` |        |
-| Post  | `PATCH /v1/me/notification-preferences` | User | `UpdateNotificationPreferencesRequestSchema` (email on paid / overdue / agent drafts) | `Me`                                                                                |        |
+| Phase | Endpoint                                | Role | Request                                                                               | Response                                                                                                                     | Errors           |
+| ----- | --------------------------------------- | ---- | ------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- | ---------------- |
+| MVP   | `GET /v1/me`                            | User |                                                                                       | `Me = { user: apiResource(UserSchema), memberships: { businessId, name, role }[] }`. Creates `users/{uid}` on the first call | `EMAIL_REQUIRED` |
+| Post  | `PATCH /v1/me/notification-preferences` | User | `UpdateNotificationPreferencesRequestSchema` (email on paid / overdue / agent drafts) | `Me`                                                                                                                         |                  |
 
 Theme and locale preferences are written by the client directly to
 `users/{uid}.preferences` under the Firestore rules; there is no endpoint for
@@ -449,7 +457,7 @@ status:
 | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | 400     | `IDEMPOTENCY_KEY_REQUIRED`, `RANGE_TOO_LARGE`, `UNSUPPORTED_TYPE`, `FILE_TOO_LARGE`, `INVALID_TIMEZONE`, `CONFIRMATION_MISMATCH`, `ADDRESS_INVALID`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
 | 401     | `WEBHOOK_SIGNATURE_INVALID`, `SIGNATURE_INVALID`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
-| 403     | `KYC_REQUIRED`, `OWNER_REQUIRED`, `CANNOT_CHANGE_OWNER`, `CANNOT_REMOVE_OWNER`, `PLAN_LIMIT_EXCEEDED`, `AGENT_NOT_AVAILABLE`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
+| 403     | `EMAIL_REQUIRED`, `KYC_REQUIRED`, `OWNER_REQUIRED`, `CANNOT_CHANGE_OWNER`, `CANNOT_REMOVE_OWNER`, `PLAN_LIMIT_EXCEEDED`, `AGENT_NOT_AVAILABLE`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
 | 404     | `CUSTOMER_NOT_FOUND`, `UPLOAD_NOT_FOUND`, `INVITATION_INVALID`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
 | 409     | `IDEMPOTENCY_IN_PROGRESS`, `INVOICE_NOT_DRAFT`, `INVOICE_NOT_SENT`, `INVOICE_ALREADY_VOID`, `INVOICE_VOID`, `INVOICE_HAS_PAYMENTS`, `PAYMENT_ALREADY_ASSIGNED`, `TRANSACTION_NOT_PENDING`, `PROPOSAL_CHANGED`, `APPROVAL_NOT_PENDING`, `RUN_NOT_COMPLETED`, `RUN_ALREADY_FINISHED`, `ENTRY_NOT_DRAFT`, `ENTRY_NOT_POSTED`, `ALREADY_REVERSED`, `DUPLICATE_SOURCE`, `ALREADY_A_MEMBER`, `INVITATION_PENDING`, `KYC_ALREADY_VERIFIED`, `SKU_TAKEN`, `PRODUCT_IN_USE`, `CUSTOMER_HAS_INVOICES`, `WALLET_NOT_EMPTY`, `WALLET_NOT_READY`, `PDF_NOT_READY`, `ADDRESS_IS_OWN_WALLET`, `PAYOUT_ADDRESS_COOLING_OFF`, `INSUFFICIENT_FUNDS`, `STOCK_WOULD_GO_NEGATIVE`, `INVENTORY_NOT_TRACKED`, `PERIOD_CLOSED` |
 | 410     | `APPROVAL_EXPIRED`, `INVITATION_EXPIRED`, `CHALLENGE_EXPIRED`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
