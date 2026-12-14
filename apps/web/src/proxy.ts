@@ -21,7 +21,7 @@ export function proxy(request: NextRequest): NextResponse {
 }
 
 // Signed-in routes from docs/design/ux.md (§ Sitemap). Public routes (/, /login,
-// /sign-up, /forgot-password, /invite, /pay, /legal) are not listed. Matchers must be
+// /signup, /forgot-password, /invite, /pay, /legal) are not listed. Matchers must be
 // literals so Next.js can analyse them at build time.
 export const config = {
   matcher: [

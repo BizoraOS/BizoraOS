@@ -37,6 +37,13 @@ const MESSAGES: Readonly<Record<string, string | null>> = {
   "auth/user-disabled":
     "This account has been turned off. Contact support if you think this is a mistake.",
 
+  // Sign-up
+  "auth/email-already-in-use":
+    "An account already uses this email. Sign in instead, or reset your password.",
+  "auth/weak-password": "Choose a stronger password: at least 8 characters.",
+  "auth/password-does-not-meet-requirements":
+    "Choose a stronger password: mix upper and lower case letters, numbers and symbols.",
+
   // Rate limits
   "auth/too-many-requests": TOO_MANY,
   "auth/quota-exceeded": TOO_MANY,

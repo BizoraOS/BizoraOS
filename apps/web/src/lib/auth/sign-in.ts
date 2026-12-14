@@ -5,6 +5,8 @@ import {
   sendPasswordResetEmail,
   signInWithEmailAndPassword,
   signInWithPopup,
+  updateProfile,
+  type User,
   type UserCredential,
 } from "firebase/auth";
 import { env } from "@/lib/env";
@@ -25,8 +27,12 @@ export function signInWithEmail(
   return signInWithEmailAndPassword(auth, email, password);
 }
 
-/** Creates the account and sends the verification email (/verify-email). */
+/**
+ * Creates the account, saves the name and sends the verification email. The ID token is
+ * refreshed after the name is set, so GET /v1/me copies the name into users/{uid}.
+ */
 export async function signUpWithEmail(
+  name: string,
   email: string,
   password: string,
 ): Promise<UserCredential> {
@@ -35,8 +41,17 @@ export async function signUpWithEmail(
     email,
     password,
   );
-  await sendEmailVerification(credential.user);
+  await updateProfile(credential.user, { displayName: name });
+  await credential.user.getIdToken(true);
+  await sendVerificationEmail(credential.user);
   return credential;
+}
+
+/** The link verifies the address on Firebase's page, whose "Continue" opens /verify-email. */
+export function sendVerificationEmail(user: User): Promise<void> {
+  return sendEmailVerification(user, {
+    url: new URL("/verify-email", env.NEXT_PUBLIC_APP_URL).toString(),
+  });
 }
 
 export function signInWithGoogle(): Promise<UserCredential> {

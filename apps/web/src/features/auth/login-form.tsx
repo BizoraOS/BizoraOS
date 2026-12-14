@@ -199,7 +199,7 @@ export function LoginForm() {
       <p className="text-center text-sm text-muted-foreground">
         New to StellarOS?{" "}
         <Link
-          href="/sign-up"
+          href="/signup"
           className="rounded-sm font-medium text-primary underline-offset-4 outline-none hover:underline focus-visible:ring-3 focus-visible:ring-ring/50"
         >
           Create an account

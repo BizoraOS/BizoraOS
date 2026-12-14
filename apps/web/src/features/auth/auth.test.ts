@@ -1,6 +1,11 @@
 import { FirebaseError } from "firebase/app";
 import { describe, expect, it, vi } from "vitest";
 import { authErrorMessage } from "./auth-error-message";
+import { passwordStrength } from "./password-strength";
+import {
+  RESEND_COOLDOWN_SECONDS,
+  resendCooldownLeft,
+} from "./verification-cooldown";
 
 // redirect.ts is a client module; only its pure helper is under test here.
 vi.mock("next/navigation", () => ({}));
@@ -30,8 +35,17 @@ describe("safeNextPath", () => {
   });
 
   it("never sends the user back to an auth page", () => {
-    expect(safeNextPath("/login?next=/x")).toBe("/dashboard");
-    expect(safeNextPath("/forgot-password")).toBe("/dashboard");
+    for (const next of [
+      "/login?next=/x",
+      "/forgot-password",
+      "/signup",
+      "/verify-email",
+      "/signup/",
+    ]) {
+      expect(safeNextPath(next)).toBe("/dashboard");
+    }
+    // Only exact auth pages, not paths that merely start with the same letters.
+    expect(safeNextPath("/signups-report")).toBe("/signups-report");
   });
 });
 
@@ -70,6 +84,40 @@ describe("authErrorMessage", () => {
     );
     expect(authErrorMessage(new Error("boom"), "We couldn't send it.")).toBe(
       "We couldn't send it.",
+    );
+  });
+});
+
+describe("passwordStrength", () => {
+  it("scores length first, then variety", () => {
+    expect(passwordStrength("Ab1!")).toBe(0); // too short
+    expect(passwordStrength("lowercase")).toBe(1);
+    expect(passwordStrength("lowercase7")).toBe(2);
+    expect(passwordStrength("Lowercase7!x")).toBe(4);
+    expect(passwordStrength("correct horse battery")).toBe(4);
+  });
+
+  it("marks down predictable runs", () => {
+    expect(passwordStrength("password1234")).toBeLessThan(
+      passwordStrength("password1934"),
+    );
+    expect(passwordStrength("aaaaaaaaaaaa")).toBeLessThanOrEqual(1);
+  });
+});
+
+describe("resendCooldownLeft", () => {
+  const sentAt = 1_000_000;
+
+  it("counts down from 30 seconds after the last email", () => {
+    expect(resendCooldownLeft(null)).toBe(0);
+    expect(resendCooldownLeft(sentAt, sentAt)).toBe(RESEND_COOLDOWN_SECONDS);
+    expect(resendCooldownLeft(sentAt, sentAt + 10_500)).toBe(20);
+    expect(resendCooldownLeft(sentAt, sentAt + 30_000)).toBe(0);
+  });
+
+  it("never exceeds the cooldown, even if the clock went backwards", () => {
+    expect(resendCooldownLeft(sentAt, sentAt - 60_000)).toBe(
+      RESEND_COOLDOWN_SECONDS,
     );
   });
 });
