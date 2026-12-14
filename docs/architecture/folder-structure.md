@@ -11,7 +11,7 @@ Ask before adding a new top-level folder.
 │       ├── src/
 │       │   ├── app/             Routes only
 │       │   │   ├── (marketing)/   public pages
-│       │   │   ├── (auth)/        login, forgot-password, sign-up
+│       │   │   ├── (auth)/        login, signup, forgot-password, verify-email
 │       │   │   ├── (dashboard)/   the signed-in product
 │       │   │   ├── dev/components/  component gallery (page.dev.tsx, dev only)
 │       │   │   ├── layout.tsx     theme, tooltips, toasts, fonts

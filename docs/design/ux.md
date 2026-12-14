@@ -1,7 +1,8 @@
 # UX specification
 
 - **Status:** Design. Built so far: the app shell (`/`), the theme,
-  `/dev/components`, `/login` and `/forgot-password`.
+  `/dev/components`, `/login`, `/signup`, `/forgot-password` and
+  `/verify-email`.
 - **Date:** 2026-12-07
 - **Related:** [PRD](../roadmap/prd.md), [API spec](../api/api-spec.md),
   [agents](../agents/agents.md), [AGENTS.md → UI](../../AGENTS.md).
@@ -74,7 +75,7 @@ Route groups follow `apps/web/src/app`: `(marketing)`, `(auth)` and
 | `/pricing`                       | Pricing                                      | Post     | public                   | Stacked plan cards                                 |
 | `/pay/[publicLinkId]`            | Invoice payment page (for payers)            | **MVP**  | public                   | Single column, QR moves below the details          |
 | **Auth**                         |                                              |          |                          |                                                    |
-| `/sign-up`                       | Create account                               | MVP      | public                   | Full-width form                                    |
+| `/signup`                        | Create account                               | MVP      | public                   | Full-width form                                    |
 | `/login`                         | Sign in                                      | MVP      | public                   | Full-width form                                    |
 | `/verify-email`                  | Verify email                                 | MVP      | signed in                | Full-width                                         |
 | `/forgot-password`               | Request a password reset email               | MVP      | public                   | Full-width form                                    |
@@ -198,10 +199,15 @@ an input):
 ### 3.1 Sign-up to first invoice (target: under 5 minutes, PRD activation metric)
 
 1. **Landing (`/`)**: "Get paid by clients abroad in minutes" → **Start free**.
-2. **Sign up (`/sign-up`)**: Google, or email and password. Accepting the
-   terms is a checkbox linked to `/legal/terms` (not pre-ticked).
-3. **Verify email** (email sign-up only): "Check your inbox". The link brings
-   them back signed in. A "Resend" button is available after 30 s.
+2. **Sign up (`/signup`)**: Google, or full name, email and password (with a
+   strength meter) and confirm password. Accepting the terms is a checkbox
+   linked to `/legal/terms` (not pre-ticked). `GET /v1/me` creates
+   `users/{uid}`; the client never writes it. Google sign-ups are verified
+   already and go straight to onboarding.
+3. **Verify email** (`/verify-email`, email sign-up only): "Check your
+   inbox". The page notices the link was clicked (it checks every 5 s while
+   visible) and continues to onboarding. A "Resend" button is available after
+   30 s, also across reloads.
 4. **Onboarding step 1, Business (`/onboarding`)**: business name, country
    (pre-filled from the browser locale, e.g. Nigeria), currency you invoice in
    (USD or USDC; helper text explains USDC), timezone (pre-filled). Logo is
@@ -327,7 +333,11 @@ Common states, unless a page says otherwise:
 - **Components:** `Field` (incl. `FieldSeparator`, `FieldError`), `Input`,
   `Button`, `LoadingState`, `ThemeToggle`.
 - **Redirects:** `/login?next=<path>` returns to `next` (same-site paths only)
-  or `/dashboard`. Signed-in visitors to `/login` are sent on immediately.
+  or `/dashboard`. Signed-in visitors to `/login` or `/signup` are sent on
+  immediately, to `/verify-email` if their email isn't verified yet.
+- **Sign up:** passwords need 8+ characters and at least "Fair" on the
+  strength meter (bar plus a text label: Too short, Weak, Fair, Good,
+  Strong).
 - **Forgot password:** always confirms "If an account uses {email}, we've sent
   it a link…", whether or not the account exists. Firebase's reset page
   returns the user to `/login`.
