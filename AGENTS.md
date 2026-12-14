@@ -293,6 +293,7 @@ pnpm 12 (`npm install -g pnpm@12.26.0`; Node 26 no longer ships Corepack).
 | Lint                      | `pnpm lint`                                                  |
 | Typecheck                 | `pnpm typecheck`                                             |
 | Test                      | `pnpm test`                                                  |
+| Test (Stellar testnet)    | `pnpm --filter @stellaros/stellar test:testnet` (not in CI)  |
 | Build                     | `pnpm build`                                                 |
 | Clean build output        | `pnpm clean`                                                 |
 | Format / check formatting | `pnpm format` / `pnpm format:check`                          |
