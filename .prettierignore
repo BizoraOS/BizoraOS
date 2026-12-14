@@ -1,4 +1,6 @@
 pnpm-lock.yaml
 contracts/target/
+# Written by soroban-sdk on every cargo test; reformatting would only add churn
+contracts/*/test_snapshots/
 # Generated and re-added by next dev
 apps/web/AGENTS.md
