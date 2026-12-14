@@ -4,6 +4,7 @@ import {
   type Me,
   MeSchema,
   type MembershipSummary,
+  OnboardingStepSchema,
   paths,
   RoleSchema,
   type User,
@@ -24,6 +25,7 @@ import { FIRESTORE } from "../firebase/firebase.tokens.js";
 const LiveMemberSchema = z.object({ role: RoleSchema, deletedAt: z.null() });
 const LiveBusinessSchema = z.object({
   name: z.string(),
+  onboardingStep: OnboardingStepSchema,
   deletedAt: z.null(),
 });
 
@@ -44,7 +46,8 @@ export class MeService {
     });
   }
 
-  private async ensureUser(caller: AuthUser): Promise<User> {
+  /** users/{uid}, created from the caller's token on the first call. */
+  async ensureUser(caller: AuthUser): Promise<User> {
     const ref = this.db.doc(paths.user(caller.uid));
     return this.db.runTransaction(async (transaction) => {
       const snapshot = await transaction.get(ref);
@@ -119,6 +122,7 @@ export class MeService {
           businessId: BusinessIdSchema.parse(id),
           name: business.data.name,
           role: member.data.role,
+          onboardingStep: business.data.onboardingStep,
         });
       }
     });

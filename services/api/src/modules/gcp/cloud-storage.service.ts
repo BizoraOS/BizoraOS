@@ -21,19 +21,45 @@ export class CloudStorageService {
     );
   }
 
-  /** A URL the client PUTs the file to, with exactly this Content-Type header. */
+  /**
+   * A URL the client PUTs the file to, with exactly this Content-Type header. With
+   * `maxBytes`, the client must also send `x-goog-content-length-range: 0,<maxBytes>`,
+   * and Cloud Storage rejects larger uploads.
+   */
   async createUploadUrl(
     path: string,
     contentType: string,
-    expiresInSeconds = DEFAULT_EXPIRY_SECONDS,
+    {
+      expiresInSeconds = DEFAULT_EXPIRY_SECONDS,
+      maxBytes,
+    }: { expiresInSeconds?: number; maxBytes?: number } = {},
   ): Promise<string> {
     const [url] = await this.bucket.file(path).getSignedUrl({
       version: "v4",
       action: "write",
       contentType,
       expires: expiresAt(expiresInSeconds),
+      ...(maxBytes !== undefined && {
+        extensionHeaders: {
+          "x-goog-content-length-range": `0,${String(maxBytes)}`,
+        },
+      }),
     });
     return url;
+  }
+
+  /** Size and type of an uploaded object, or null if it doesn't exist. */
+  async getMetadata(
+    path: string,
+  ): Promise<{ sizeBytes: number; contentType: string | null } | null> {
+    const file = this.bucket.file(path);
+    const [exists] = await file.exists();
+    if (!exists) return null;
+    const [metadata] = await file.getMetadata();
+    return {
+      sizeBytes: Number(metadata.size ?? 0),
+      contentType: metadata.contentType ?? null,
+    };
   }
 
   /** A URL the client GETs the file from. */

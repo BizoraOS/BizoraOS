@@ -11,6 +11,7 @@ import { AppConfigModule } from "./config/config.module.js";
 import { APP_CONFIG, type AppConfig } from "./config/env.js";
 import { loggerOptions } from "./config/logger.config.js";
 import { AuthModule } from "./modules/auth/auth.module.js";
+import { BusinessesModule } from "./modules/businesses/businesses.module.js";
 import { FirebaseModule } from "./modules/firebase/firebase.module.js";
 import { GcpModule } from "./modules/gcp/gcp.module.js";
 import { HealthModule } from "./modules/health/health.module.js";
@@ -36,6 +37,7 @@ import { MeModule } from "./modules/me/me.module.js";
     AuthModule,
     HealthModule,
     MeModule,
+    BusinessesModule,
   ],
   providers: [
     { provide: APP_PIPE, useClass: ZodValidationPipe },
