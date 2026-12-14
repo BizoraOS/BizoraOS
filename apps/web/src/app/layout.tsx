@@ -4,6 +4,7 @@ import { TooltipProvider } from "@stellaros/ui/components/tooltip";
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import type { ReactNode } from "react";
+import { AuthProvider } from "@/lib/auth/auth-provider";
 
 import "@/styles/globals.css";
 
@@ -29,7 +30,9 @@ export default function RootLayout({
     >
       <body className="font-sans">
         <ThemeProvider>
-          <TooltipProvider>{children}</TooltipProvider>
+          <AuthProvider>
+            <TooltipProvider>{children}</TooltipProvider>
+          </AuthProvider>
           <Toaster />
         </ThemeProvider>
       </body>
