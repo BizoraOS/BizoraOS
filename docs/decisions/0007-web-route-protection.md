@@ -6,7 +6,7 @@
 ## Context
 
 Signed-in pages (`/dashboard`, `/invoices`, …) should not flash for a signed-out
-visitor, and a signed-out visitor should land on `/sign-in` and come back after
+visitor, and a signed-out visitor should land on `/login` and come back after
 signing in.
 
 Firebase Auth keeps the session in the browser (IndexedDB), so the Next.js
@@ -33,10 +33,10 @@ Use the **optimistic redirect**:
   user with `onIdTokenChanged` and sets or clears the `stellaros_signed_in` cookie
   (`SameSite=Lax`, `Secure` on HTTPS, no token inside).
 - `apps/web/src/proxy.ts` matches the signed-in routes from
-  [docs/design/ux.md](../design/ux.md) and redirects to `/sign-in?next=<path>` when
+  [docs/design/ux.md](../design/ux.md) and redirects to `/login?next=<path>` when
   the cookie is missing.
 - Signed-in layouts still wait for `useAuth().loading` and send a stale-cookie
-  visitor (cookie set, no Firebase user) to `/sign-in`, clearing the cookie.
+  visitor (cookie set, no Firebase user) to `/login`, clearing the cookie.
 
 ## Consequences
 
@@ -50,8 +50,8 @@ Use the **optimistic redirect**:
 - Server components cannot personalise or fetch per-user data. If that is ever
   needed (e.g. server-rendered dashboards), switch to Firebase session cookies,
   minted by the API so that only the API holds credentials, in a new ADR.
-- `next` on `/sign-in` must be accepted only as a same-origin path, or it becomes
-  an open redirect.
+- `next` on `/login` must be accepted only as a same-origin path, or it becomes
+  an open redirect (`safeNextPath` in `apps/web/src/features/auth/redirect.ts`).
 
 ## Alternatives considered
 

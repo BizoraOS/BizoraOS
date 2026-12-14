@@ -1,7 +1,7 @@
 # UX specification
 
-- **Status:** Design. Built so far: the app shell (`/`), the theme and
-  `/dev/components`.
+- **Status:** Design. Built so far: the app shell (`/`), the theme,
+  `/dev/components`, `/login` and `/forgot-password`.
 - **Date:** 2026-12-07
 - **Related:** [PRD](../roadmap/prd.md), [API spec](../api/api-spec.md),
   [agents](../agents/agents.md), [AGENTS.md → UI](../../AGENTS.md).
@@ -75,9 +75,9 @@ Route groups follow `apps/web/src/app`: `(marketing)`, `(auth)` and
 | `/pay/[publicLinkId]`            | Invoice payment page (for payers)            | **MVP**  | public                   | Single column, QR moves below the details          |
 | **Auth**                         |                                              |          |                          |                                                    |
 | `/sign-up`                       | Create account                               | MVP      | public                   | Full-width form                                    |
-| `/sign-in`                       | Sign in                                      | MVP      | public                   | Full-width form                                    |
+| `/login`                         | Sign in                                      | MVP      | public                   | Full-width form                                    |
 | `/verify-email`                  | Verify email                                 | MVP      | signed in                | Full-width                                         |
-| `/reset-password`                | Reset password                               | MVP      | public                   | Full-width form                                    |
+| `/forgot-password`               | Request a password reset email               | MVP      | public                   | Full-width form                                    |
 | `/invite/[token]`                | Accept an invitation                         | MVP      | public → signed in       | Full-width                                         |
 | **Onboarding**                   |                                              |          |                          |                                                    |
 | `/onboarding`                    | Business profile → USDC wallet → invite team | MVP      | new owner                | Steps stack; one per screen                        |
@@ -316,17 +316,27 @@ Common states, unless a page says otherwise:
 - **Empty/loading/error:** static.
 - **Mobile:** single column; hero image below the text; sticky **Start free**.
 
-### Sign up / Sign in / Reset password / Verify email
+### Sign up / Sign in / Forgot password / Verify email
 
 - **Purpose:** get into the app with minimum friction.
-- **Layout:** a centered `Card` (max 400 px) with logo, title, **Continue
-  with Google**, a `Separator` labelled "or", the email form, and a link to the
-  other auth page.
-- **Components:** `Card`, `Field`, `Input`, `Label`, `Button`, `Separator`.
+- **Layout:** split screen (the `(auth)` layout). Left: logo, theme toggle and
+  the form (max 384 px): title, **Continue with Google**, a separator
+  labelled "or", the email form, and a link to the other auth page. Right, on
+  a muted panel: what StellarOS does, in three points. Below 1024 px the
+  panels stack, form first.
+- **Components:** `Field` (incl. `FieldSeparator`, `FieldError`), `Input`,
+  `Button`, `LoadingState`, `ThemeToggle`.
+- **Redirects:** `/login?next=<path>` returns to `next` (same-site paths only)
+  or `/dashboard`. Signed-in visitors to `/login` are sent on immediately.
+- **Forgot password:** always confirms "If an account uses {email}, we've sent
+  it a link…", whether or not the account exists. Firebase's reset page
+  returns the user to `/login`.
 - **Empty:** n/a.
-- **Loading:** the button shows a spinner and "Signing in…", and is disabled.
+- **Loading:** the button shows a spinner and "Signing in…"; both sign-in
+  buttons and the fields are disabled, so nothing submits twice.
 - **Error:** "Email or password is incorrect." (never which one), and "Too many
-  attempts. Try again in a few minutes." Google popup closed: no error.
+  attempts. Try again in a few minutes." Google popup closed: no error. Every
+  other code has its own message (`features/auth/auth-error-message.ts`).
 - **Mobile:** full-width card; autofill and the right `autocomplete` and
   `inputmode` attributes.
 
