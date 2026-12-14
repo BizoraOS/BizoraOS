@@ -66,6 +66,7 @@ build time. **Never put a secret here.**
 | `VERTEX_AI_LOCATION`                                                                       | no       | `global`      | Vertex AI location for Gemini                                                                                                          |
 | `KMS_LOCATION`                                                                             | no       | `us-central1` | Location of the KMS key ring                                                                                                           |
 | `KMS_KEY_RING`                                                                             | no       | `stellaros`   | KMS key ring created by `scripts/gcp-setup.sh`                                                                                         |
+| `STELLAR_NETWORK`                                                                          | no       | `testnet`     | `testnet` or `mainnet`: Horizon and RPC URLs, passphrase and USDC issuer (`@stellaros/stellar`)                                        |
 
 **Adding a variable:** add it to the zod schema, to `.env.example` with a
 comment, and to the table above, all in the same commit. Read it only

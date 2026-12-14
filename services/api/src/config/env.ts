@@ -1,3 +1,4 @@
+import { StellarNetworkSchema } from "@stellaros/stellar";
 import { z } from "zod";
 
 /** Comma-separated origins, e.g. "http://localhost:3000,https://app.example.com". */
@@ -49,6 +50,9 @@ export const envSchema = z
     /** Location and key ring created by scripts/gcp-setup.sh. */
     KMS_LOCATION: z.string().min(1).default("us-central1"),
     KMS_KEY_RING: z.string().min(1).default("stellaros"),
+
+    // Stellar (packages/stellar). Selects Horizon, RPC, passphrase and the USDC issuer.
+    STELLAR_NETWORK: StellarNetworkSchema.default("testnet"),
   })
   .refine(
     (env) =>
