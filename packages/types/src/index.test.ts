@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { ApiErrorSchema, BusinessIdSchema, MoneySchema } from "./index.js";
+import { z } from "zod";
+import {
+  ApiErrorSchema,
+  apiResource,
+  BusinessIdSchema,
+  MoneySchema,
+} from "./index.js";
 
 describe("MoneySchema", () => {
   it("accepts integer minor-unit strings and rejects anything float-like", () => {
@@ -38,5 +44,28 @@ describe("ids and ApiError", () => {
     };
     expect(ApiErrorSchema.parse(body)).toEqual(body);
     expect(ApiErrorSchema.safeParse({ message: "nope" }).success).toBe(false);
+  });
+});
+
+describe("apiResource", () => {
+  it("adds id and sends dates as ISO strings", () => {
+    const Resource = apiResource(
+      z.object({
+        name: z.string(),
+        createdAt: z.date(),
+        deletedAt: z.date().nullable(),
+      }),
+    );
+    const doc = {
+      id: "abc",
+      name: "Acme",
+      createdAt: "2026-12-07T10:00:00.000Z",
+      deletedAt: null,
+    };
+    expect(Resource.parse(doc)).toEqual(doc);
+    expect(Resource.safeParse({ ...doc, createdAt: new Date() }).success).toBe(
+      false,
+    );
+    expect(Resource.safeParse({ ...doc, id: undefined }).success).toBe(false);
   });
 });
