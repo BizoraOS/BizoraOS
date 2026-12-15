@@ -10,14 +10,14 @@ import {
 // redirect.ts is a client module; only its pure helper is under test here.
 vi.mock("next/navigation", () => ({}));
 vi.mock("@/lib/auth/auth-provider", () => ({}));
-const { safeNextPath } = await import("./redirect");
+const { safeReturnTo } = await import("./redirect");
 
-describe("safeNextPath", () => {
+describe("safeReturnTo", () => {
   it("keeps paths on this site, with their query", () => {
-    expect(safeNextPath("/invoices/new?customer=abc")).toBe(
+    expect(safeReturnTo("/invoices/new?customer=abc")).toBe(
       "/invoices/new?customer=abc",
     );
-    expect(safeNextPath("/settings/team")).toBe("/settings/team");
+    expect(safeReturnTo("/settings/team")).toBe("/settings/team");
   });
 
   it("falls back to /dashboard for anything that could leave the site", () => {
@@ -30,22 +30,22 @@ describe("safeNextPath", () => {
       "javascript:alert(1)",
       "dashboard",
     ]) {
-      expect(safeNextPath(next)).toBe("/dashboard");
+      expect(safeReturnTo(next)).toBe("/dashboard");
     }
   });
 
   it("never sends the user back to an auth page", () => {
     for (const next of [
-      "/login?next=/x",
+      "/login?returnTo=/x",
       "/forgot-password",
       "/signup",
       "/verify-email",
       "/signup/",
     ]) {
-      expect(safeNextPath(next)).toBe("/dashboard");
+      expect(safeReturnTo(next)).toBe("/dashboard");
     }
     // Only exact auth pages, not paths that merely start with the same letters.
-    expect(safeNextPath("/signups-report")).toBe("/signups-report");
+    expect(safeReturnTo("/signups-report")).toBe("/signups-report");
   });
 });
 

@@ -1,7 +1,7 @@
 import { ThemeToggle } from "@stellaros/ui/components/theme-toggle";
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { SignOutButton } from "@/features/onboarding/sign-out-button";
+import { SignOutButton } from "@/components/sign-out-button";
 import { BusinessProvider } from "@/lib/business/business-provider";
 
 export default function OnboardingLayout({

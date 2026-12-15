@@ -55,7 +55,9 @@ export function VerifyEmail() {
   // Signed out: sign in first, then come back here.
   useEffect(() => {
     if (!loading && user === null) {
-      router.replace(`/login?next=${encodeURIComponent(VERIFY_EMAIL_PATH)}`);
+      router.replace(
+        `/login?returnTo=${encodeURIComponent(VERIFY_EMAIL_PATH)}`,
+      );
     }
   }, [loading, user, router]);
 

@@ -7,7 +7,7 @@ import { SESSION_HINT_COOKIE } from "@/lib/auth/session-hint";
  * security boundary: the pages render no tenant data on the server, and every read and
  * write is checked by Firestore rules or the API against a verified ID token.
  *
- * /login validates `next` (safeNextPath in features/auth/redirect.ts) so it can't be
+ * /login validates `returnTo` (safeReturnTo in features/auth/redirect.ts) so it can't be
  * used as an open redirect.
  */
 export function proxy(request: NextRequest): NextResponse {
@@ -16,7 +16,7 @@ export function proxy(request: NextRequest): NextResponse {
   }
   const login = new URL("/login", request.url);
   const { pathname, search } = request.nextUrl;
-  login.searchParams.set("next", `${pathname}${search}`);
+  login.searchParams.set("returnTo", `${pathname}${search}`);
   return NextResponse.redirect(login);
 }
 

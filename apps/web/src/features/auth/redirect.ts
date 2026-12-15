@@ -12,11 +12,11 @@ export const VERIFY_EMAIL_PATH = "/verify-email";
 const AUTH_PAGES = ["/login", "/signup", "/forgot-password", VERIFY_EMAIL_PATH];
 
 /**
- * The `next` query parameter set by src/proxy.ts, if it is safe to redirect to: a path
+ * The `returnTo` query parameter set by src/proxy.ts, if it is safe to redirect to: a path
  * on this site. Anything else (absolute URLs, "//evil.example", "/\evil.example",
  * auth pages) falls back to /dashboard, so these pages can't be used as an open redirect.
  */
-export function safeNextPath(next: string | null): string {
+export function safeReturnTo(next: string | null): string {
   if (
     next === null ||
     !next.startsWith("/") ||
@@ -42,7 +42,7 @@ export function needsEmailVerification(user: User): boolean {
 }
 
 /**
- * Sends a signed-in user on to `next` (or /dashboard), or to /verify-email if their
+ * Sends a signed-in user on to `returnTo` (or /dashboard), or to /verify-email if their
  * address isn't verified yet. Returns true while that is happening or while Firebase is
  * still restoring the session, so the page can show a loading state instead of flashing
  * the form. This is also the redirect right after a sign-in: AuthProvider picks up the
@@ -54,7 +54,7 @@ export function needsEmailVerification(user: User): boolean {
 export function useRedirectWhenSignedIn({ paused = false } = {}): boolean {
   const { user, loading } = useAuth();
   const router = useRouter();
-  const next = safeNextPath(useSearchParams().get("next"));
+  const next = safeReturnTo(useSearchParams().get("returnTo"));
 
   useEffect(() => {
     if (paused || loading || user === null) return;

@@ -30,7 +30,7 @@ import {
 } from "./password-strength";
 import { PasswordStrengthMeter } from "./password-strength-meter";
 import {
-  safeNextPath,
+  safeReturnTo,
   useRedirectWhenSignedIn,
   VERIFY_EMAIL_PATH,
 } from "./redirect";
@@ -76,7 +76,7 @@ const linkClass =
 
 export function SignupForm() {
   const router = useRouter();
-  const next = safeNextPath(useSearchParams().get("next"));
+  const next = safeReturnTo(useSearchParams().get("returnTo"));
   const id = useId();
   const [pending, setPending] = useState<Pending>(null);
   const [formError, setFormError] = useState<string | null>(null);

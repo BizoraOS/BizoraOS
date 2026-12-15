@@ -29,7 +29,7 @@ export function RequireBusiness({ children }: { children: ReactNode }) {
     if (user === null) {
       return {
         kind: "redirect",
-        to: `/login?next=${encodeURIComponent(pathname)}`,
+        to: `/login?returnTo=${encodeURIComponent(pathname)}`,
       };
     }
     if (!user.emailVerified) return { kind: "redirect", to: "/verify-email" };

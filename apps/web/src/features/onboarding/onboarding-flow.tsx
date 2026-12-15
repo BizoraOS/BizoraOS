@@ -46,7 +46,7 @@ export function OnboardingFlow() {
 
   const redirectTo =
     !loading && user === null
-      ? "/login?next=%2Fonboarding"
+      ? "/login?returnTo=%2Fonboarding"
       : user !== null && !user.emailVerified
         ? "/verify-email"
         : view === null &&
