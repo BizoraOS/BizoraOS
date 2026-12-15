@@ -41,7 +41,9 @@ X-Firebase-AppCheck: <token>         # required in production
 - **`FirebaseAuthGuard`** (global) verifies the ID token with the Admin SDK
   and attaches `request.user = { uid, email, claims, authTime, … }`
   (`@CurrentUser()`). Endpoints marked **Public** opt out with a `@Public()`
-  decorator. Revocation (`checkRevoked: true`, an extra call to Firebase Auth)
+  decorator. Every route declares exactly one access level: `@Public()`,
+  `@SignedIn()` (**User**: any signed-in user, no business) or `@Roles(min)`;
+  a test (`route-coverage.test.ts`) fails the build otherwise. Revocation (`checkRevoked: true`, an extra call to Firebase Auth)
   is checked only on **sensitive endpoints** (🔒, `@Sensitive()`); elsewhere a
   revoked token works until it expires, at most an hour.
 - **`BusinessGuard`** reads `X-Business-Id`, validates it with

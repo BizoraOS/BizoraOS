@@ -33,10 +33,12 @@ Use the **optimistic redirect**:
   user with `onIdTokenChanged` and sets or clears the `stellaros_signed_in` cookie
   (`SameSite=Lax`, `Secure` on HTTPS, no token inside).
 - `apps/web/src/proxy.ts` matches the signed-in routes from
-  [docs/design/ux.md](../design/ux.md) and redirects to `/login?next=<path>` when
+  [docs/design/ux.md](../design/ux.md) and redirects to `/login?returnTo=<path>` when
   the cookie is missing.
 - Signed-in layouts still wait for `useAuth().loading` and send a stale-cookie
-  visitor (cookie set, no Firebase user) to `/login`, clearing the cookie.
+  visitor (cookie set, no Firebase user) to `/login`, clearing the cookie. The
+  `(dashboard)` layout (`RequireBusiness`) also requires a verified email and a
+  business, sending users to `/verify-email` or `/onboarding`.
 
 ## Consequences
 
@@ -50,8 +52,9 @@ Use the **optimistic redirect**:
 - Server components cannot personalise or fetch per-user data. If that is ever
   needed (e.g. server-rendered dashboards), switch to Firebase session cookies,
   minted by the API so that only the API holds credentials, in a new ADR.
-- `next` on `/login` must be accepted only as a same-origin path, or it becomes
-  an open redirect (`safeNextPath` in `apps/web/src/features/auth/redirect.ts`).
+- `returnTo` on `/login` must be accepted only as a same-origin path, or it
+  becomes an open redirect (`safeReturnTo` in
+  `apps/web/src/features/auth/redirect.ts`).
 
 ## Alternatives considered
 

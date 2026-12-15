@@ -6,9 +6,40 @@ request, stop and ask.
 
 ---
 
+## Hackathon scope (Stellar Hacks: Full Orbit, until 2026-12-28)
+
+Until the deadline, this section decides **what** gets built. It never relaxes
+the coding rules in [§4](#4-coding-rules-non-negotiable): zod at every
+boundary, `businessId` scoping, no secrets, and humans approve money all
+still apply.
+
+**Demo path** (the only flow that must work end to end):
+
+1. Sign up.
+2. Onboard (create the business).
+3. The Invoice Agent drafts an invoice; the owner reviews and sends it.
+4. The customer opens the `/pay/[publicLinkId]` link.
+5. The customer pays in USDC on **testnet** with **Freighter**.
+6. The invoice flips to **Paid** in real time on the owner's screen.
+7. Optional: pay through a **Soroban escrow** contract instead.
+
+**Rules:**
+
+- **Build only what the demo path needs.** For every task, do the smallest
+  version that makes the demo path work and looks polished. Say what was
+  shrunk or skipped.
+- **Skip:** invoice PDFs, email sending, CSV import and export, inventory,
+  bookkeeping, reports and the admin console.
+- **No broken or placeholder screens on the demo path.** Every screen a judge
+  can reach from it works, or the path doesn't link to it. Off-path pages may
+  stay unbuilt, but nothing on the path links to a 404 or a "coming soon".
+- **Testnet only.** No mainnet configuration, keys or code paths.
+
+---
+
 ## 1. Product
 
-**StellarOS** is a production-grade, AI-native operating system for small
+**StellarOS** (by BizoraOS) is a production-grade, AI-native operating system for small
 businesses. A business uses it to manage:
 
 - **Customers**: contacts, history, notes
@@ -29,8 +60,9 @@ The repository is `BizoraOS/StellarOS` (formerly `BizoraOS/Bizora`).
 
 Versions are pinned to the latest stable releases as of 2026-12-06. Upgrade them
 deliberately and in a dedicated commit. Shared versions live in the pnpm
-`catalog:` in `pnpm-workspace.yaml`. Workspaces reference them with `"catalog:"`
-and never hardcode a version.
+`catalog:` in `pnpm-workspace.yaml` (the source of these numbers). Workspaces
+reference them with `"catalog:"` and never hardcode a version. Rust crates and
+`stellar-cli` are pinned in `contracts/Cargo.toml` and `contracts/README.md`.
 
 | Area             | Technology                                                           | Version                   |
 | ---------------- | -------------------------------------------------------------------- | ------------------------- |
@@ -38,22 +70,24 @@ and never hardcode a version.
 | Package manager  | pnpm (workspaces + catalog)                                          | 12.26.0                   |
 | Monorepo         | Turborepo                                                            | 2.11.13                   |
 | Language         | TypeScript (strict)                                                  | 6.0.3 (see note)          |
-| Web app          | Next.js (App Router)                                                 | 16.5.x                    |
-| UI runtime       | React                                                                | 19.3.x                    |
-| Styling          | Tailwind CSS                                                         | 4.3.x                     |
-| Components       | shadcn/ui (CLI `shadcn`)                                             | 4.24.x                    |
-| API              | NestJS                                                               | 12.6.x                    |
-| Validation       | zod                                                                  | 4.6.x                     |
-| Auth             | Firebase Authentication (client `firebase`, server `firebase-admin`) | 13.4.x / 14.5.x           |
+| Web app          | Next.js (App Router)                                                 | 16.5.0                    |
+| UI runtime       | React                                                                | 19.3.1                    |
+| Styling          | Tailwind CSS                                                         | 4.3.5                     |
+| Components       | shadcn/ui (CLI `shadcn`)                                             | 4.24.1                    |
+| API              | NestJS                                                               | 12.6.3                    |
+| Validation       | zod                                                                  | 4.6.7                     |
+| Auth             | Firebase Authentication (client `firebase`, server `firebase-admin`) | 13.4.0 / 14.5.1           |
 | Database         | Cloud Firestore (via `firebase-admin` on the server)                 | —                         |
-| AI               | Vertex AI Gemini via `@google/genai`                                 | 3.7.x                     |
-| Blockchain SDK   | `@stellar/stellar-sdk`                                               | 17.5.x                    |
-| Smart contracts  | Soroban (Rust), `soroban-sdk`                                        | 30.0.x                    |
-| Contract tooling | `stellar-cli`                                                        | 30.0.x                    |
-| Testing (TS)     | Vitest (zero-config, `src/**/*.test.ts`)                             | 5.1.x                     |
-| Library build    | tsdown (tsup's maintained successor; ESM + bundled `.d.ts`)          | 0.23.x                    |
-| Lint / format    | ESLint (flat config) + typescript-eslint / Prettier                  | 10.16.x + 8.74.x / 3.10.x |
-| Git hooks        | Husky + lint-staged + commitlint                                     | 9.1.x / 17.6.x / 21.3.x   |
+| AI               | Vertex AI Gemini via `@google/genai`                                 | 3.7.0                     |
+| Blockchain SDK   | `@stellar/stellar-sdk`                                               | 17.5.0                    |
+| Smart contracts  | Soroban (Rust), `soroban-sdk`                                        | 30.0.0                    |
+| Contract tooling | `stellar-cli`                                                        | 30.0.1                    |
+| Testing (TS)     | Vitest (zero-config, `src/**/*.test.ts`)                             | 5.1.2                     |
+| Library build    | tsdown (tsup's maintained successor; ESM + bundled `.d.ts`)          | 0.23.8                    |
+| Lint / format    | ESLint (flat config) + typescript-eslint / Prettier                  | 10.16.0 + 8.74.0 / 3.10.2 |
+| Git hooks        | Husky + lint-staged + commitlint                                     | 9.1.7 / 17.6.3 / 21.3.0   |
+| Local Firebase   | Emulator Suite via `firebase-tools` (needs Java 21+)                 | 15.38.1                   |
+| Forms / charts   | react-hook-form / recharts                                           | 7.93.0 / 3.8.0            |
 
 **TypeScript note:** TypeScript 7 (the native Go compiler) has no JavaScript
 API yet, and typescript-eslint (`<6.1.0`) and Next.js's build-time type check
@@ -77,16 +111,17 @@ layout. Do not add new top-level folders without confirming first.
 ├── apps/
 │   └── web/              Next.js App Router frontend (Tailwind + shadcn/ui)
 │       └── src/          Imported via the @/ alias
-│           ├── app/          Routes only: (marketing), (auth), (dashboard) groups
-│           ├── components/   App-specific shared components
-│           ├── features/     Feature modules (UI + logic per domain, e.g. invoices)
-│           ├── lib/          App utilities and clients; env.ts = validated env vars
-│           ├── hooks/        Shared React hooks
-│           └── styles/       Global CSS (Tailwind entry)
+│           ├── app/          Routes only: (marketing), (auth), (dashboard) groups, onboarding, dev
+│           ├── components/   App-specific shared components (empty so far)
+│           ├── features/     Feature modules (UI + logic per domain): auth, onboarding, dashboard
+│           ├── lib/          api/ (fetch client), auth/, business/, firebase/; env.ts = validated env
+│           ├── hooks/        Shared React hooks (empty so far)
+│           ├── styles/       Global CSS (Tailwind entry)
+│           └── proxy.ts      Redirects signed-out visitors away from app routes (ADR 0007)
 ├── services/
 │   └── api/              NestJS backend, deployed to Cloud Run (Dockerfile here)
 │       └── src/
-│           ├── modules/      One folder per feature (e.g. health/, invoices/)
+│           ├── modules/      One folder per feature: auth, businesses, firebase, gcp, health, me
 │           ├── common/       filters, pipes, middleware, guards, interceptors, decorators
 │           ├── config/       env.ts (zod env schema), logger and app info
 │           └── main.ts       Bootstrap: helmet, CORS, request id, Swagger (non-prod)
@@ -96,8 +131,8 @@ layout. Do not add new top-level folders without confirming first.
 │   ├── utils/            Framework-free helpers (money, dates, ids)
 │   ├── config/           Shared tsconfig, eslint and prettier configs
 │   └── stellar/          Shared Stellar SDK helpers, used by web and api
-├── contracts/            Soroban smart contracts (Rust, Cargo workspace; not a pnpm package)
-├── infra/                Firestore rules and indexes, Cloud Run and deployment config
+├── contracts/            Soroban smart contracts (Rust, Cargo workspace; not a pnpm package): hello-world
+├── infra/                Firebase emulator config, Firestore and Storage rules, indexes, rules tests
 ├── docs/
 │   ├── architecture/     System overview and data flow
 │   ├── database/         Firestore collections, shapes, indexes, tenancy
@@ -242,6 +277,10 @@ A workspace config may add only what is local to it, such as `outDir`,
 - Roles are `owner`, `admin` and `member`, carried in Firebase custom claims
   (`biz: { [businessId]: "o" | "a" | "m" }`) with `members/{uid}` as the source
   of truth. Only owners withdraw funds.
+- **The API is the source of truth for access.** Every API route declares
+  `@Public()`, `@SignedIn()` or `@Roles(min)` (enforced by
+  `route-coverage.test.ts`). The web's `useRole()` and `<RequireRole>` only
+  hide UI; never rely on them for security.
 - The web may **read** from Firestore directly under security rules. **All
   writes**, every Stellar action and every AI call go through the API. Clients
   never write tenant data. Every rules change needs an emulator test. See
@@ -294,6 +333,8 @@ pnpm 12 (`npm install -g pnpm@12.26.0`; Node 26 no longer ships Corepack).
 | Typecheck                 | `pnpm typecheck`                                             |
 | Test                      | `pnpm test`                                                  |
 | Test (Stellar testnet)    | `pnpm --filter @stellaros/stellar test:testnet` (not in CI)  |
+| Firebase emulators        | `pnpm emulators` (needs Java 21+; UI at 127.0.0.1:4000)      |
+| End-to-end (Playwright)   | `pnpm build && pnpm --filter @stellaros/web test:e2e`        |
 | Build                     | `pnpm build`                                                 |
 | Clean build output        | `pnpm clean`                                                 |
 | Format / check formatting | `pnpm format` / `pnpm format:check`                          |
@@ -305,3 +346,74 @@ Every turbo-backed root script (`dev`, `build`, `lint`, `typecheck`, `test`,
 `clean`) runs the same-named script in each workspace package. `format` runs
 Prettier from the root. `pnpm install` also installs the Husky git hooks
 through the `prepare` script.
+
+---
+
+## 6. Current status (2026-12-15)
+
+Read from the code, not the roadmap. Update this section when it changes.
+
+**Built and working** (tests pass; checked against the emulators where noted):
+
+- Monorepo tooling: Turborepo, pnpm catalog, shared configs, CI (install,
+  lint, typecheck, test, build), Husky + lint-staged + commitlint.
+- `@stellaros/types`: zod schemas for every Firestore collection, `Money`,
+  `apiResource()`, and request/response schemas for `/v1/me`, businesses and
+  logo upload.
+- `@stellaros/utils`: BigInt money helpers, dates, ids.
+- `@stellaros/ui`: shadcn primitives and the design-system components
+  (`PageHeader`, `StatCard`, `DataTable`, `EmptyState`, `MoneyDisplay`,
+  `AddressDisplay`, charts and more), shown at `/dev/components` (dev only).
+- `@stellaros/stellar`: testnet/mainnet config, keypairs, Friendbot, balances
+  and trustlines, build/simulate/submit, USDC trustline, stroop conversion
+  (unit tests plus a testnet suite).
+- `contracts/`: Soroban workspace with a `hello-world` contract and test; it
+  builds with stellar-cli 30 and deploys to testnet.
+- API (`services/api`): error envelope, request ids, Helmet, CORS, rate
+  limits, zod validation; Firebase Admin, Vertex AI, Secret Manager, KMS and
+  Storage clients; global `FirebaseAuthGuard`, `BusinessGuard` and
+  `RolesGuard`; `GET /v1/me`; `POST /v1/businesses` (one transaction plus
+  claims sync); `GET /v1/businesses/current`;
+  `PATCH /v1/businesses/current/onboarding`; logo upload endpoints.
+- Web (`apps/web`): `AuthProvider`, `apiFetch` client, route-protection proxy
+  (`/login?returnTo=`), the `(dashboard)` gate (signed in, verified, has a
+  business), `useRole()` / `<RequireRole>`, 403 and 404 pages, `/login`,
+  `/signup`, `/forgot-password`, `/verify-email` and the 4-step `/onboarding`.
+- Playwright e2e against the emulators (`apps/web/e2e`): sign up, verify,
+  onboard, dashboard, sign out, `returnTo`, 404, and a non-member calling
+  another business's API (403). Not in CI yet (needs the emulators).
+- Firestore rules and emulator tests in `infra/`.
+
+**Half done:**
+
+- `/onboarding` step 3 shows the USDC wallet as "Coming next" with "Skip for
+  now"; the done screen marks the wallet and inventory steps "Soon". No wallet
+  can be created yet.
+- `/dashboard` is a placeholder (`EmptyState`) behind the business gate.
+- `useBusiness()` (the business switcher hook) exists; there is no switcher UI
+  or app shell (sidebar, top bar).
+- Logo upload is implemented but untested: it needs bucket CORS and
+  service-account signing (`docs/architecture/google-cloud.md`).
+- The Vertex AI client is configured; there is no agent code.
+- The API Dockerfile exists; there is no Cloud Run deploy or CD workflow.
+- Not built: customers, invoices, `/pay`, payment detection, wallets,
+  transactions, notifications, agents, `RecentAuthGuard`, idempotency keys,
+  App Check.
+
+**Broken or wrong on the demo path** (to fix under the hackathon scope):
+
+- `/` is a leftover dev placeholder ("Shared packages: $1,234.56") that uses
+  a raw color (`text-neutral-500`) instead of a token.
+- Links to pages that don't exist: `/legal/terms` and `/legal/privacy` on
+  `/signup`; `/invoices/new` and `/settings/team` on the onboarding done
+  screen.
+- The onboarding wallet step and the done screen's "Soon" items are
+  placeholders on the demo path.
+
+**Local setup gotchas:**
+
+- `services/api/.env` must include `GCP_PROJECT_ID` (it is in `.env.example`);
+  the API refuses to start without it.
+- Node must match `.nvmrc` (26.14.0); older Node versions only warn.
+- In dev, `ThemeProvider` (next-themes) logs a React "script tag" console
+  error. It is harmless.

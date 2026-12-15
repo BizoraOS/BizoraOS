@@ -305,8 +305,12 @@ Common states, unless a page says otherwise:
 - **Error:** an inline `Alert` in the content area: "We couldn't load your
   invoices. **Try again**." Support details: "Reference: 3fK9…" (the
   `requestId`). The rest of the app stays usable.
-- **Forbidden:** "You don't have access to this page. Ask an owner or admin."
-  Shown if a member deep-links into a money page.
+- **Forbidden:** the 403 page ("You don't have access to this page. Ask an
+  owner or admin of this business if you need it."), shown by
+  `<RequireRole minimum="…" page>` if a member deep-links into a money page.
+  Actions above the user's role are hidden (`<RequireRole>` / `useRole()`).
+- **Not found:** the 404 page (`app/not-found.tsx`), with a link to the
+  dashboard.
 - **Offline:** a top `Alert`: "You're offline. Changes will be saved when
   you're back." Forms disable submit.
 - **Form errors:** per field via `FieldError` (zod messages), and a
@@ -335,7 +339,7 @@ Common states, unless a page says otherwise:
   panels stack, form first.
 - **Components:** `Field` (incl. `FieldSeparator`, `FieldError`), `Input`,
   `Button`, `LoadingState`, `ThemeToggle`.
-- **Redirects:** `/login?next=<path>` returns to `next` (same-site paths only)
+- **Redirects:** `/login?returnTo=<path>` returns to `returnTo` (same-site paths only)
   or `/dashboard`. Signed-in visitors to `/login` or `/signup` are sent on
   immediately, to `/verify-email` if their email isn't verified yet.
 - **Sign up:** passwords need 8+ characters and at least "Fair" on the
