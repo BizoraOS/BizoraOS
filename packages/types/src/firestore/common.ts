@@ -13,6 +13,18 @@ import { MoneySchema, type Money } from "../money.js";
 export const RoleSchema = z.enum(["owner", "admin", "member"]);
 export type Role = z.infer<typeof RoleSchema>;
 
+/** Roles are ordered owner > admin > member (docs/api/api-spec.md, Authentication). */
+export const ROLE_RANK: Readonly<Record<Role, number>> = {
+  member: 1,
+  admin: 2,
+  owner: 3,
+};
+
+/** True if `role` is `minimum` or higher: roleAtLeast("owner", "admin") is true. */
+export function roleAtLeast(role: Role, minimum: Role): boolean {
+  return ROLE_RANK[role] >= ROLE_RANK[minimum];
+}
+
 /** Compact role codes stored in Firebase custom claims: `{ biz: { [businessId]: "o" } }`. */
 export const ROLE_CLAIM = {
   owner: "o",

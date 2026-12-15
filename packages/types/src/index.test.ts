@@ -5,6 +5,7 @@ import {
   apiResource,
   BusinessIdSchema,
   MoneySchema,
+  roleAtLeast,
 } from "./index.js";
 
 describe("MoneySchema", () => {
@@ -67,5 +68,14 @@ describe("apiResource", () => {
       false,
     );
     expect(Resource.safeParse({ ...doc, id: undefined }).success).toBe(false);
+  });
+});
+
+describe("roleAtLeast", () => {
+  it("orders roles owner > admin > member", () => {
+    expect(roleAtLeast("owner", "admin")).toBe(true);
+    expect(roleAtLeast("admin", "admin")).toBe(true);
+    expect(roleAtLeast("member", "admin")).toBe(false);
+    expect(roleAtLeast("admin", "owner")).toBe(false);
   });
 });
