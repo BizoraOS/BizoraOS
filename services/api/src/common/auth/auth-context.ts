@@ -41,13 +41,6 @@ declare global {
   }
 }
 
-/** Higher outranks lower: @Roles("admin") admits admins and owners. */
-export const ROLE_RANK: Readonly<Record<Role, number>> = {
-  member: 1,
-  admin: 2,
-  owner: 3,
-};
-
 /** Custom-claim role codes back to roles: "o" -> "owner". Inverse of ROLE_CLAIM. */
 export const ROLE_FROM_CLAIM: Readonly<
   Record<z.infer<typeof RoleClaimSchema>, Role>

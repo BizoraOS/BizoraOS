@@ -21,6 +21,7 @@ import type {
 import { CurrentBusiness } from "../../common/decorators/current-business.decorator.js";
 import { CurrentUser } from "../../common/decorators/current-user.decorator.js";
 import { Roles } from "../../common/decorators/roles.decorator.js";
+import { SignedIn } from "../../common/decorators/signed-in.decorator.js";
 import { zodDto } from "../../common/pipes/zod-dto.js";
 import { BusinessesService } from "./businesses.service.js";
 
@@ -35,6 +36,7 @@ export class BusinessesController {
 
   /** Any signed-in user; no X-Business-Id. The caller becomes the owner. */
   @Post()
+  @SignedIn()
   @HttpCode(201)
   create(
     @CurrentUser() user: AuthUser,
