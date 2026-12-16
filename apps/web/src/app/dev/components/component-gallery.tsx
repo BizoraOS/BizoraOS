@@ -9,6 +9,14 @@ import {
 } from "@stellaros/ui/components/avatar";
 import { Badge } from "@stellaros/ui/components/badge";
 import {
+  Command,
+  CommandEmpty,
+  CommandGroup,
+  CommandInput,
+  CommandItem,
+  CommandList,
+} from "@stellaros/ui/components/command";
+import {
   Breadcrumb,
   BreadcrumbItem,
   BreadcrumbLink,
@@ -478,6 +486,22 @@ export function ComponentGallery() {
             </BreadcrumbItem>
           </BreadcrumbList>
         </Breadcrumb>
+      </Section>
+
+      <Section title="Command (the ⌘K palette, shown inline)">
+        <Command className="max-w-sm rounded-lg border">
+          <CommandInput placeholder="Search pages and actions…" />
+          <CommandList>
+            <CommandEmpty>No results.</CommandEmpty>
+            <CommandGroup heading="Go to">
+              <CommandItem>Dashboard</CommandItem>
+              <CommandItem>Invoices</CommandItem>
+            </CommandGroup>
+            <CommandGroup heading="Create">
+              <CommandItem>New invoice</CommandItem>
+            </CommandGroup>
+          </CommandList>
+        </Command>
       </Section>
 
       <Section title="Overlays · Dialog, Sheet, DropdownMenu, Tooltip, Sonner">
