@@ -6,8 +6,8 @@
  *
  * Writes an owner in the Auth emulator plus, in Firestore: the business, its member and
  * owner user documents, a wallet, 20 customers, 8 products, 50 invoices in every status,
- * their payments (with the incoming transactions and payment_refs behind them) and the
- * invoice number counter. Every document is parsed with its @stellaros/types schema
+ * their payments (with the incoming transactions and payment_refs behind them), the
+ * invoice number counter, and a few of the owner's notifications (some unread). Every document is parsed with its @stellaros/types schema
  * before it is written.
  *
  * Safe to re-run: it deletes the demo business and rewrites it. Data is generated from a
@@ -43,6 +43,8 @@ import {
   type Transaction,
   TransactionSchema,
   type User,
+  type UserNotification,
+  UserNotificationSchema,
   UserSchema,
   type Wallet,
   WalletSchema,
@@ -50,6 +52,7 @@ import {
 import {
   addDays,
   addMoney,
+  formatMoney,
   multiplyMoney,
   subtractMoney,
   toIsoDate,
@@ -543,6 +546,60 @@ const counter: Counter = CounterSchema.parse({
   updatedAt: NOW,
 });
 
+/** What the payment watcher and agents would have told the owner lately. */
+const notificationSpecs = [
+  ...invoices
+    .filter(({ invoice }) => invoice.status === "paid")
+    .slice(-3)
+    .map(({ id, invoice }) => ({
+      id,
+      type: "invoice_paid" as const,
+      title: `${invoice.customerSnapshot.companyName ?? invoice.customerSnapshot.name} paid ${invoice.number}`,
+      body: `${formatMoney(invoice.total)} received.`,
+      link: `/invoices/${id}`,
+      at: invoice.paidAt ?? NOW,
+      subject: { type: "invoice" as const, id },
+    })),
+  ...payments
+    .filter(({ payment }) => payment.matchStatus === "unmatched")
+    .map(({ id, payment }) => ({
+      id,
+      type: "payment_unmatched" as const,
+      title: "Payment without a reference",
+      body: `We received ${formatMoney(payment.amount)} without a payment reference. Choose the invoice it's for.`,
+      link: "/payments",
+      at: payment.receivedAt,
+      subject: { type: "payment" as const, id },
+    })),
+  ...invoices
+    .filter(({ invoice }) => invoice.status === "overdue")
+    .slice(0, 2)
+    .map(({ id, invoice }) => ({
+      id,
+      type: "invoice_overdue" as const,
+      title: `${invoice.number} is overdue`,
+      body: `${formatMoney(invoice.amountDue)} was due on ${invoice.dueDate}.`,
+      link: `/invoices/${id}`,
+      at: daysAgo(1, 7),
+      subject: { type: "invoice" as const, id },
+    })),
+].sort((a, b) => b.at.getTime() - a.at.getTime());
+
+// The newest four are unread.
+const notifications = notificationSpecs.map((spec, index) => {
+  const notification: UserNotification = UserNotificationSchema.parse({
+    businessId: BUSINESS_ID,
+    type: spec.type,
+    title: spec.title,
+    body: spec.body,
+    link: spec.link,
+    subject: spec.subject,
+    readAt: index < 4 ? null : addDays(spec.at, 0),
+    ...audit(spec.at, "system"),
+  });
+  return { id: `${spec.type}-${spec.id}`, notification };
+});
+
 // ---------------------------------------------------------------------------
 // Write.
 // ---------------------------------------------------------------------------
@@ -578,6 +635,7 @@ async function seedOwner(): Promise<void> {
 
 async function clearBusiness(): Promise<void> {
   await db.recursiveDelete(db.doc(paths.business(BUSINESS_ID)));
+  await db.recursiveDelete(db.collection(paths.notifications(OWNER.uid)));
   const refs = await db
     .collection(COLLECTIONS.paymentRefs)
     .where("businessId", "==", BUSINESS_ID)
@@ -598,6 +656,8 @@ async function writeAll(): Promise<number> {
   ) => `${paths.inBusiness(BUSINESS_ID, collection)}/${id}`;
 
   set(paths.user(OWNER.uid), user);
+  for (const { id, notification } of notifications)
+    set(`${paths.notifications(OWNER.uid)}/${id}`, notification);
   set(paths.business(BUSINESS_ID), business);
   set(inBusiness("members", OWNER.uid), member);
   set(inBusiness("wallets", WALLET_ID), wallet);
@@ -633,4 +693,5 @@ console.log(`Seeded ${String(written)} documents into ${env.FIREBASE_PROJECT_ID}
   Business:  ${business.name} (${BUSINESS_ID})
   Invoices:  ${byStatus}
   Payments:  ${String(payments.length)} (2 unmatched)
+  Notices:   ${String(notifications.length)} (4 unread)
   Sign in:   ${OWNER.email} / ${OWNER.password}`);
