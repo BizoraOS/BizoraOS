@@ -91,6 +91,80 @@ export const NAV: readonly NavGroup[] = [
  */
 export const HELP_EMAIL: string | null = null;
 
+export interface Page {
+  /** Path, with `:param` for a dynamic segment. */
+  path: string;
+  status: NavStatus;
+  minimum?: Role;
+}
+
+/**
+ * Pages reached from outside the sidebar: the command palette, the top bar menus and
+ * notification links. Like NAV items, each is used only once it is `live`.
+ */
+// prettier-ignore
+export const PAGES = {
+  customer:       { path: "/customers/:id", status: "mvp" },
+  invoice:        { path: "/invoices/:id", status: "mvp" },
+  newInvoice:     { path: "/invoices/new", status: "mvp" },
+  notifications:  { path: "/notifications", status: "mvp" },
+  profile:        { path: "/settings/profile", status: "mvp" },
+  settings:       { path: "/settings/business", status: "mvp", minimum: "admin" },
+  createBusiness: { path: "/onboarding", status: "live" },
+} as const satisfies Record<string, Page>;
+
+/** The AI Assistant panel (opened from the top bar and the palette). Hidden until `live`. */
+export const ASSISTANT_PANEL: NavStatus = "mvp";
+
+/** True if `page` exists and `role` may open it. */
+export function canOpen(page: Page, role: Role | null): boolean {
+  return (
+    page.status === "live" &&
+    (page.minimum === undefined ||
+      (role !== null && roleAtLeast(role, page.minimum)))
+  );
+}
+
+/** `hrefFor(PAGES.invoice, { id: "abc" })` → "/invoices/abc". */
+export function hrefFor(
+  page: Page,
+  params: Readonly<Record<string, string>> = {},
+): string {
+  return page.path.replace(/:([A-Za-z]+)/g, (_, name: string) =>
+    encodeURIComponent(params[name] ?? ""),
+  );
+}
+
+/**
+ * True if `href` (a path, maybe with a query) is a page that exists, so a link to it
+ * can't 404: a live sidebar item or a live PAGES entry.
+ */
+export function isLivePath(href: string): boolean {
+  const path = href.split(/[?#]/)[0] ?? "";
+  const pages: readonly Page[] = [
+    ...NAV.flatMap((group) =>
+      group.items.map((item) => ({ path: item.href, status: item.status })),
+    ),
+    ...Object.values(PAGES),
+  ];
+  return pages.some(
+    (page) => page.status === "live" && matchesPath(page.path, path),
+  );
+}
+
+function matchesPath(pattern: string, path: string): boolean {
+  const want = pattern.split("/");
+  const got = path.split("/");
+  return (
+    want.length === got.length &&
+    want.every(
+      (segment, index) =>
+        segment === got[index] ||
+        (segment.startsWith(":") && (got[index] ?? "") !== ""),
+    )
+  );
+}
+
 /** The live groups and items this role can see, without empty groups. */
 export function visibleNav(
   role: Role | null,

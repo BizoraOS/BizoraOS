@@ -8,17 +8,23 @@ import { describe, expect, it, vi } from "vitest";
 import { breadcrumbsFromPath } from "./breadcrumbs";
 import {
   badgesFor,
+  canOpen,
+  hrefFor,
   isActive,
+  isLivePath,
   NAV,
   type NavGroup,
   type NavItem,
+  PAGES,
   visibleNav,
 } from "./nav";
+import { relativeTime } from "./relative-time";
 
-// nav-footer.tsx is a client module; only its pure helper is under test here.
+// user-menu.tsx is a client module; only its pure helper is under test here.
 vi.mock("next/navigation", () => ({}));
 vi.mock("@/lib/auth/auth-provider", () => ({}));
-const { initials } = await import("./nav-footer");
+vi.mock("@/lib/business/require-role", () => ({}));
+const { initials } = await import("./user-menu");
 
 const dashboard: NavItem = {
   title: "Dashboard",
@@ -160,5 +166,48 @@ describe("initials", () => {
     expect(initials("Ada Chioma Obi")).toBe("AO");
     expect(initials("ada@studio.example")).toBe("A");
     expect(initials("")).toBe("?");
+  });
+});
+
+describe("pages", () => {
+  it("fills path params, escaping them", () => {
+    expect(hrefFor(PAGES.invoice, { id: "a/b c" })).toBe("/invoices/a%2Fb%20c");
+    expect(hrefFor(PAGES.newInvoice)).toBe("/invoices/new");
+  });
+
+  it("opens only live pages the role allows", () => {
+    const settings = { path: "/settings/business", status: "live" } as const;
+    expect(canOpen({ ...settings, minimum: "admin" }, "admin")).toBe(true);
+    expect(canOpen({ ...settings, minimum: "admin" }, "member")).toBe(false);
+    expect(canOpen({ ...settings, minimum: "admin" }, null)).toBe(false);
+    expect(canOpen({ ...settings, status: "mvp" }, "owner")).toBe(false);
+  });
+
+  it("knows which links can't 404", () => {
+    expect(isLivePath("/dashboard")).toBe(true);
+    expect(isLivePath("/onboarding?new=1")).toBe(true);
+    // Not built yet.
+    expect(isLivePath("/invoices/abc")).toBe(false);
+    expect(isLivePath("/notifications")).toBe(false);
+    // Unknown, or only a prefix of a live page.
+    expect(isLivePath("/dashboard/extra")).toBe(false);
+    expect(isLivePath("/nowhere")).toBe(false);
+  });
+});
+
+describe("relativeTime", () => {
+  const now = new Date("2026-12-16T12:00:00Z");
+  const ago = (seconds: number) => new Date(now.getTime() - seconds * 1000);
+
+  it("reads naturally from seconds to a week", () => {
+    expect(relativeTime(ago(20), now)).toBe("just now");
+    expect(relativeTime(ago(5 * 60), now)).toBe("5 minutes ago");
+    expect(relativeTime(ago(3 * 3600), now)).toBe("3 hours ago");
+    expect(relativeTime(ago(86_400), now)).toBe("yesterday");
+    expect(relativeTime(ago(3 * 86_400), now)).toBe("3 days ago");
+  });
+
+  it("shows a date past a week", () => {
+    expect(relativeTime(ago(10 * 86_400), now)).toBe("Dec 6, 2026");
   });
 });

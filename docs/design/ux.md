@@ -149,30 +149,34 @@ Driven by one typed config, `apps/web/src/components/app-shell/nav.ts`: adding a
 page is one line there. Only live pages are listed; unbuilt MVP and post-MVP
 items stay in the config but are hidden (AGENTS.md, Hackathon scope).
 
-| Group      | Items                                                                                    | Notes                                                                                                 |
-| ---------- | ---------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
-| _(top)_    | Business switcher                                                                        | Name and logo; dropdown lists the user's businesses (accountants serve several) and "Create business" |
-| Overview   | Dashboard, AI Assistant                                                                  |                                                                                                       |
-| Sales      | Customers, Invoices (badge: overdue count), Payments (badge: unmatched count; A)         | Items above the user's role are hidden, not just disabled                                             |
-| Operations | Inventory (post-MVP)                                                                     |                                                                                                       |
-| Finance    | Wallet (A), Bookkeeping (post-MVP; A), Reports (post-MVP; A)                             |                                                                                                       |
-| _(end)_    | Settings                                                                                 | Unlabelled group                                                                                      |
-| _(footer)_ | Help (a `mailto:` link, shown once a support address is set), user menu (name, sign out) |                                                                                                       |
+| Group      | Items                                                                                         | Notes                                                                                                 |
+| ---------- | --------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| _(top)_    | Business switcher                                                                             | Name and logo; dropdown lists the user's businesses (accountants serve several) and "Create business" |
+| Overview   | Dashboard, AI Assistant                                                                       |                                                                                                       |
+| Sales      | Customers, Invoices (badge: overdue count), Payments (badge: unmatched count; A)              | Items above the user's role are hidden, not just disabled                                             |
+| Operations | Inventory (post-MVP)                                                                          |                                                                                                       |
+| Finance    | Wallet (A), Bookkeeping (post-MVP; A), Reports (post-MVP; A)                                  |                                                                                                       |
+| _(end)_    | Settings                                                                                      | Unlabelled group                                                                                      |
+| _(footer)_ | Help (a `mailto:` link, shown once a support address is set); the user menu is in the top bar |                                                                                                       |
 
 The active item uses `bg-accent` plus a medium font weight, and badges use the
 `secondary` variant. Navigation never relies on color alone.
 
 **Top bar:**
 
-| Element                  | Behavior                                                                                                               |
-| ------------------------ | ---------------------------------------------------------------------------------------------------------------------- |
-| Breadcrumbs / page title | Detail pages show `Invoices / INV-0042`                                                                                |
-| Search (⌘K / Ctrl K)     | Opens the command palette                                                                                              |
-| **+ New**                | Dropdown: Invoice, Customer, Ask Invoice Agent (and Withdrawal for owners)                                             |
-| ✦ Agent                  | Opens the Invoice Agent in a right-side `Sheet` from any page                                                          |
-| 🔔 Notifications         | `DropdownMenu` with the latest 10; "View all" goes to `/notifications`                                                 |
-| Theme                    | `ThemeToggle`. The user menu (profile, sign out) lives in the sidebar footer                                           |
-| Test-mode banner         | On testnet environments, a thin `Alert` above the top bar: "Test mode: payments use test USDC and have no real value." |
+Built in `apps/web/src/components/app-shell/top-bar.tsx`. Anything that leads to
+an unbuilt page stays hidden until that page is live (`PAGES` and
+`ASSISTANT_PANEL` in `nav.ts`).
+
+| Element          | Behavior                                                                                                                                              |
+| ---------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Breadcrumbs      | From the route; detail pages will show `Invoices / INV-0042`                                                                                          |
+| Search (⌘K)      | Opens the command palette                                                                                                                             |
+| ✦ Ask AI         | Opens the AI Assistant in a right-side `Sheet` from any page. Hidden until the assistant is built                                                     |
+| Network badge    | Off mainnet, a warning-colored **Test mode** badge; its tooltip says "Payments use test USDC with no real value." Nothing on mainnet                  |
+| 🔔 Notifications | Unread count (live) and a `DropdownMenu` with the latest 10 and "Mark all as read". Clicking one marks it read and opens its link if that page exists |
+| Theme            | `ThemeToggle` (from 640 px; on phones use the palette's Theme commands)                                                                               |
+| Avatar           | Profile, Settings (once those pages exist), Sign out                                                                                                  |
 
 **Command palette** (`Command` in a `Dialog`, ⌘K / Ctrl K, or `/` when not in
 an input):

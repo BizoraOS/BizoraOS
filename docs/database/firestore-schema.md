@@ -386,6 +386,7 @@ The source of truth for roles; the API mirrors it into custom claims.
 **Indexes:**
 
 - `deletedAt ASC, createdAt DESC`: the invoice list.
+- `deletedAt ASC, number ASC`: invoice-number search in the command palette.
 - `deletedAt ASC, status ASC, dueDate ASC`: filter by status, soonest due first.
 - `customerId ASC, issueDate DESC`: customer history.
 - **Collection group** `status ASC, dueDate ASC`: the overdue job across all businesses.
