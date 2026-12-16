@@ -16,7 +16,8 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "prepare": "husky",
-    "emulators": "pnpm --filter @stellaros/infra emulators"
+    "emulators": "pnpm --filter @stellaros/infra emulators",
+    "seed": "pnpm --filter @stellaros/scripts seed"
   },
   "prettier": "@stellaros/config/prettier",
   "lint-staged": {

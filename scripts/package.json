@@ -1,0 +1,23 @@
+{
+  "name": "@stellaros/scripts",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "seed": "node seed.ts",
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "clean": "rimraf .turbo"
+  },
+  "devDependencies": {
+    "@stellaros/config": "workspace:*",
+    "@stellaros/types": "workspace:*",
+    "@stellaros/utils": "workspace:*",
+    "@types/node": "catalog:",
+    "eslint": "catalog:",
+    "firebase-admin": "catalog:",
+    "rimraf": "catalog:",
+    "typescript": "catalog:",
+    "zod": "catalog:"
+  }
+}

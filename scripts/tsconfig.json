@@ -1,0 +1,11 @@
+{
+  "extends": "@stellaros/config/tsconfig/base.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "types": ["node"],
+    // Node runs these files directly by stripping types, so only erasable syntax.
+    "erasableSyntaxOnly": true,
+    "verbatimModuleSyntax": true
+  },
+  "include": ["*.ts"]
+}

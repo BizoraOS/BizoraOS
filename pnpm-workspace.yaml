@@ -3,6 +3,7 @@ packages:
   - "services/*"
   - "packages/*"
   - "infra"
+  - "scripts"
 
 # Dependency install scripts. pnpm blocks unapproved ones; list each decision here.
 allowBuilds:
