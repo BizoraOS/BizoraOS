@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { AppShell } from "@/components/app-shell/app-shell";
 import { BusinessProvider } from "@/lib/business/business-provider";
 import { RequireBusiness } from "@/lib/business/require-business";
 
@@ -6,7 +7,9 @@ import { RequireBusiness } from "@/lib/business/require-business";
 export default function DashboardLayout({ children }: { children: ReactNode }) {
   return (
     <BusinessProvider>
-      <RequireBusiness>{children}</RequireBusiness>
+      <RequireBusiness>
+        <AppShell>{children}</AppShell>
+      </RequireBusiness>
     </BusinessProvider>
   );
 }

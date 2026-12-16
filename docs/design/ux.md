@@ -2,7 +2,8 @@
 
 - **Status:** Design. Built so far: the app shell (`/`), the theme,
   `/dev/components`, `/login`, `/signup`, `/forgot-password`,
-  `/verify-email`, `/onboarding` and a placeholder `/dashboard`.
+  `/verify-email`, `/onboarding`, the `(dashboard)` app shell (sidebar, top
+  bar, breadcrumbs, `PageShell`) and a placeholder `/dashboard`.
 - **Date:** 2026-12-07
 - **Related:** [PRD](../roadmap/prd.md), [API spec](../api/api-spec.md),
   [agents](../agents/agents.md), [AGENTS.md → UI](../../AGENTS.md).
@@ -143,18 +144,20 @@ will not live in this app.
 └──────────────┴──────────────────────────────────────────────────────────┘
 ```
 
-**Sidebar** (240 px, collapsible to icons; `Sidebar` component):
+**Sidebar** (240 px, collapsible to icons with tooltips; `Sidebar` component).
+Driven by one typed config, `apps/web/src/components/app-shell/nav.ts`: adding a
+page is one line there. Only live pages are listed; unbuilt MVP and post-MVP
+items stay in the config but are hidden (AGENTS.md, Hackathon scope).
 
-| Group                  | Items                                           | Notes                                                                                                 |
-| ---------------------- | ----------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
-| _(top)_                | Business switcher                               | Name and logo; dropdown lists the user's businesses (accountants serve several) and "Create business" |
-| Overview               | Dashboard                                       |                                                                                                       |
-| Sales                  | Customers, Invoices                             |                                                                                                       |
-| Money                  | Payments (badge: unmatched count), Wallet       | Hidden for members, not just disabled                                                                 |
-| Assistant              | Invoice Agent, Approvals (badge: pending count) |                                                                                                       |
-| _Post-MVP:_ Operations | Products, Inventory                             |                                                                                                       |
-| _Post-MVP:_ Accounting | Ledger, Reports                                 | A only                                                                                                |
-| _(bottom)_             | Settings, Help                                  |                                                                                                       |
+| Group      | Items                                                                                    | Notes                                                                                                 |
+| ---------- | ---------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| _(top)_    | Business switcher                                                                        | Name and logo; dropdown lists the user's businesses (accountants serve several) and "Create business" |
+| Overview   | Dashboard, AI Assistant                                                                  |                                                                                                       |
+| Sales      | Customers, Invoices (badge: overdue count), Payments (badge: unmatched count; A)         | Items above the user's role are hidden, not just disabled                                             |
+| Operations | Inventory (post-MVP)                                                                     |                                                                                                       |
+| Finance    | Wallet (A), Bookkeeping (post-MVP; A), Reports (post-MVP; A)                             |                                                                                                       |
+| _(end)_    | Settings                                                                                 | Unlabelled group                                                                                      |
+| _(footer)_ | Help (a `mailto:` link, shown once a support address is set), user menu (name, sign out) |                                                                                                       |
 
 The active item uses `bg-accent` plus a medium font weight, and badges use the
 `secondary` variant. Navigation never relies on color alone.
@@ -168,7 +171,7 @@ The active item uses `bg-accent` plus a medium font weight, and badges use the
 | **+ New**                | Dropdown: Invoice, Customer, Ask Invoice Agent (and Withdrawal for owners)                                             |
 | ✦ Agent                  | Opens the Invoice Agent in a right-side `Sheet` from any page                                                          |
 | 🔔 Notifications         | `DropdownMenu` with the latest 10; "View all" goes to `/notifications`                                                 |
-| Avatar                   | Profile, Theme (`ThemeToggle` options), Sign out                                                                       |
+| Theme                    | `ThemeToggle`. The user menu (profile, sign out) lives in the sidebar footer                                           |
 | Test-mode banner         | On testnet environments, a thin `Alert` above the top bar: "Test mode: payments use test USDC and have no real value." |
 
 **Command palette** (`Command` in a `Dialog`, ⌘K / Ctrl K, or `/` when not in
@@ -184,11 +187,11 @@ an input):
 
 ### Mobile navigation (< 768 px)
 
-- The sidebar becomes a **bottom tab bar** with 5 items: Home (Dashboard),
-  Invoices, **+** (New: invoice, customer, agent), Approvals (with badge), and
-  More (a `Sheet` with Customers, Payments, Wallet, Settings, Help).
-- The top bar keeps only the page title, search (palette in full screen) and
-  notifications. The business switcher moves into More.
+- The sidebar becomes a left `Sheet`, opened from the menu button at the start
+  of the top bar. It holds the business switcher and every nav item, and closes
+  when an item is picked.
+- The top bar keeps the menu button, breadcrumbs, search (palette in full
+  screen) and notifications.
 - Primary page actions sit in a sticky bottom action bar above the tab bar.
   Touch targets are at least 44 × 44 px.
 

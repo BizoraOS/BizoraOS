@@ -67,7 +67,9 @@ test("sign up, verify, onboard, reach the dashboard and sign out", async ({
   });
 
   await test.step("sign out", async () => {
-    await page.getByRole("button", { name: "Sign out" }).click();
+    // The user menu sits in the sidebar footer, labelled with the user's name.
+    await page.getByRole("button", { name: /Orbit Owner/ }).click();
+    await page.getByRole("menuitem", { name: "Sign out" }).click();
     await expect(page).toHaveURL(/\/login/);
 
     await page.goto("/dashboard");
