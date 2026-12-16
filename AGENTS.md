@@ -382,12 +382,14 @@ Read from the code, not the roadmap. Update this section when it changes.
   `/signup`, `/forgot-password`, `/verify-email` and the 4-step `/onboarding`.
 - App shell for `(dashboard)`: collapsible sidebar (state kept per user in
   localStorage; a `Sheet` below 768 px) with the business switcher, count
-  badges and a footer user menu; top bar with route breadcrumbs; `PageShell`;
+  badges and a Help footer; top bar with route breadcrumbs, the ⌘K command
+  palette (pages, actions, customer and invoice search), a Test mode badge,
+  live notifications and the account menu; `PageShell`;
   and the group's `error.tsx` and `loading.tsx`. The nav is one typed config,
   `components/app-shell/nav.ts`; only items with `status: "live"` are shown.
 - `pnpm seed` (`scripts/seed.ts`): one demo business in the emulators with an
   owner login, 20 customers, 8 products, 50 invoices in every status, 28
-  payments (2 unmatched) and their transactions.
+  payments (2 unmatched) and their transactions, and 7 notifications.
 - Playwright e2e against the emulators (`apps/web/e2e`): sign up, verify,
   onboard, dashboard, sign out, `returnTo`, 404, and a non-member calling
   another business's API (403). Not in CI yet (needs the emulators).
