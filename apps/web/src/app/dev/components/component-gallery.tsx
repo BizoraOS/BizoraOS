@@ -8,6 +8,14 @@ import {
   AvatarGroup,
 } from "@stellaros/ui/components/avatar";
 import { Badge } from "@stellaros/ui/components/badge";
+import {
+  Breadcrumb,
+  BreadcrumbItem,
+  BreadcrumbLink,
+  BreadcrumbList,
+  BreadcrumbPage,
+  BreadcrumbSeparator,
+} from "@stellaros/ui/components/breadcrumb";
 import { Button } from "@stellaros/ui/components/button";
 import {
   Card,
@@ -456,6 +464,20 @@ export function ComponentGallery() {
             <Skeleton className="h-4 w-32" />
           </div>
         </div>
+      </Section>
+
+      <Section title="Breadcrumb · Sidebar (live in the app shell)">
+        <Breadcrumb>
+          <BreadcrumbList>
+            <BreadcrumbItem>
+              <BreadcrumbLink href="#">Invoices</BreadcrumbLink>
+            </BreadcrumbItem>
+            <BreadcrumbSeparator />
+            <BreadcrumbItem>
+              <BreadcrumbPage>INV-0042</BreadcrumbPage>
+            </BreadcrumbItem>
+          </BreadcrumbList>
+        </Breadcrumb>
       </Section>
 
       <Section title="Overlays · Dialog, Sheet, DropdownMenu, Tooltip, Sonner">
