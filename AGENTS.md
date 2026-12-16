@@ -112,7 +112,7 @@ layout. Do not add new top-level folders without confirming first.
 │   └── web/              Next.js App Router frontend (Tailwind + shadcn/ui)
 │       └── src/          Imported via the @/ alias
 │           ├── app/          Routes only: (marketing), (auth), (dashboard) groups, onboarding, dev
-│           ├── components/   App-specific shared components (empty so far)
+│           ├── components/   App-specific shared components: app-shell/ (sidebar, top bar), PageShell
 │           ├── features/     Feature modules (UI + logic per domain): auth, onboarding, dashboard
 │           ├── lib/          api/ (fetch client), auth/, business/, firebase/; env.ts = validated env
 │           ├── hooks/        Shared React hooks (empty so far)
@@ -143,7 +143,7 @@ layout. Do not add new top-level folders without confirming first.
 │   └── decisions/        Architecture decision records (ADRs)
 ├── .github/
 │   └── workflows/        CI pipelines
-├── scripts/              One-off dev and ops scripts
+├── scripts/              One-off dev and ops scripts (pnpm workspace @stellaros/scripts): seed.ts
 ├── AGENTS.md             This file
 ├── turbo.json            Turborepo task pipeline
 ├── pnpm-workspace.yaml   Workspace globs (apps/*, services/*, packages/*)
@@ -334,6 +334,7 @@ pnpm 12 (`npm install -g pnpm@12.26.0`; Node 26 no longer ships Corepack).
 | Test                      | `pnpm test`                                                  |
 | Test (Stellar testnet)    | `pnpm --filter @stellaros/stellar test:testnet` (not in CI)  |
 | Firebase emulators        | `pnpm emulators` (needs Java 21+; UI at 127.0.0.1:4000)      |
+| Seed the emulators        | `pnpm seed` (emulators running; demo@stellaros.test)         |
 | End-to-end (Playwright)   | `pnpm build && pnpm --filter @stellaros/web test:e2e`        |
 | Build                     | `pnpm build`                                                 |
 | Clean build output        | `pnpm clean`                                                 |
@@ -379,6 +380,14 @@ Read from the code, not the roadmap. Update this section when it changes.
   (`/login?returnTo=`), the `(dashboard)` gate (signed in, verified, has a
   business), `useRole()` / `<RequireRole>`, 403 and 404 pages, `/login`,
   `/signup`, `/forgot-password`, `/verify-email` and the 4-step `/onboarding`.
+- App shell for `(dashboard)`: collapsible sidebar (state kept per user in
+  localStorage; a `Sheet` below 768 px) with the business switcher, count
+  badges and a footer user menu; top bar with route breadcrumbs; `PageShell`;
+  and the group's `error.tsx` and `loading.tsx`. The nav is one typed config,
+  `components/app-shell/nav.ts`; only items with `status: "live"` are shown.
+- `pnpm seed` (`scripts/seed.ts`): one demo business in the emulators with an
+  owner login, 20 customers, 8 products, 50 invoices in every status, 28
+  payments (2 unmatched) and their transactions.
 - Playwright e2e against the emulators (`apps/web/e2e`): sign up, verify,
   onboard, dashboard, sign out, `returnTo`, 404, and a non-member calling
   another business's API (403). Not in CI yet (needs the emulators).
@@ -390,8 +399,6 @@ Read from the code, not the roadmap. Update this section when it changes.
   now"; the done screen marks the wallet and inventory steps "Soon". No wallet
   can be created yet.
 - `/dashboard` is a placeholder (`EmptyState`) behind the business gate.
-- `useBusiness()` (the business switcher hook) exists; there is no switcher UI
-  or app shell (sidebar, top bar).
 - Logo upload is implemented but untested: it needs bucket CORS and
   service-account signing (`docs/architecture/google-cloud.md`).
 - The Vertex AI client is configured; there is no agent code.
