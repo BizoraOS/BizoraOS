@@ -7,7 +7,8 @@
  * Writes an owner in the Auth emulator plus, in Firestore: the business, its member and
  * owner user documents, a wallet, 20 customers, 8 products, 50 invoices in every status,
  * their payments (with the incoming transactions and payment_refs behind them), the
- * invoice number counter, and a few of the owner's notifications (some unread). Every document is parsed with its @stellaros/types schema
+ * invoice number counter, a failed withdrawal, an agent run waiting for approval, and
+ * a few of the owner's notifications (some unread). Every document is parsed with its @stellaros/types schema
  * before it is written.
  *
  * Safe to re-run: it deletes the demo business and rewrites it. Data is generated from a
@@ -18,6 +19,8 @@
  * starts with "demo-", which Firebase never routes to a real project.
  */
 import {
+  type AgentRun,
+  AgentRunSchema,
   type Business,
   BusinessSchema,
   COLLECTIONS,
@@ -154,7 +157,8 @@ const ZERO: Money = { amount: "0", currency: CURRENCY };
 function daysAgo(days: number, hour = 10): Date {
   const date = addDays(NOW, -days);
   date.setUTCHours(hour, int(0, 59), 0, 0);
-  return date;
+  // "Today at 10:00" may not have happened yet: never seed the future.
+  return date > NOW ? new Date(NOW.getTime() - int(5, 90) * 60_000) : date;
 }
 
 // ---------------------------------------------------------------------------
@@ -540,6 +544,57 @@ const wallet: Wallet = WalletSchema.parse({
   ...live,
 });
 
+// A withdrawal that failed, for "Needs your attention". Failed outgoing transfers
+// never move money, so the wallet balance above is unaffected.
+const failedAt = daysAgo(2, 13);
+transactions.push({
+  id: "tx-withdrawal-failed",
+  transaction: TransactionSchema.parse({
+    walletId: WALLET_ID,
+    direction: "outgoing",
+    kind: "withdrawal",
+    status: "failed",
+    amount: usdc(500),
+    fee: null,
+    counterparty: fakePublicKey(),
+    memo: null,
+    unsignedXdr: null,
+    proposalHash: chars(HEX, 64),
+    proposedBy: OWNER.uid,
+    approvedBy: OWNER.uid,
+    approvedAt: failedAt,
+    txHash: null,
+    ledger: null,
+    submittedAt: failedAt,
+    confirmedAt: null,
+    failureReason: "The destination wallet can't receive USDC yet.",
+    ...audit(failedAt),
+  }),
+});
+
+// An Invoice Agent run waiting for the owner to approve sending a draft.
+const agentRunAt = daysAgo(0, 8);
+const agentRun: AgentRun = AgentRunSchema.parse({
+  agent: "invoice",
+  trigger: "user",
+  status: "waiting_for_approval",
+  outcome: null,
+  input: {
+    prompt:
+      "Invoice Acme Ltd 2,400 USDC for the March brand refresh, due in 14 days, and send it.",
+  },
+  promptVersion: "invoice.v1",
+  model: "gemini-3-pro",
+  pendingApprovals: 1,
+  outputRef: null,
+  usage: { inputTokens: 1840, outputTokens: 412, costMicrosUsd: 3100 },
+  error: null,
+  review: null,
+  startedAt: agentRunAt,
+  completedAt: null,
+  ...audit(agentRunAt),
+});
+
 const counter: Counter = CounterSchema.parse({
   value: invoices.length,
   ...audit(businessCreatedAt, "system"),
@@ -670,6 +725,7 @@ async function writeAll(): Promise<number> {
     set(inBusiness("invoices", id), invoice);
   for (const { id, payment } of payments)
     set(inBusiness("payments", id), payment);
+  set(inBusiness("agentRuns", "run-demo-approval"), agentRun);
   for (const { id, transaction } of transactions)
     set(inBusiness("transactions", id), transaction);
   for (const { id, ref } of paymentRefs) set(paths.paymentRef(id), ref);
