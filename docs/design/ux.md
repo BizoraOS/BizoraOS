@@ -407,6 +407,14 @@ Common states, unless a page says otherwise:
 
 ### Dashboard `/dashboard`
 
+Built (`features/dashboard/dashboard-home.tsx`, `GET /v1/dashboard/summary`):
+the stat cards (Revenue this month, Outstanding, Overdue, USDC wallet balance;
+members see only Outstanding and Overdue), each with the change vs the same
+point last month; "Needs your attention" (overdue invoices, approvals,
+payments without a reference, failed transactions); and quick actions (New
+invoice, Add customer, Request payment) in the header once their pages exist.
+Recent activity is not built yet.
+
 - **Purpose:** at a glance, what's owed, overdue and paid, the balance, and
   what needs me (PRD 5.1).
 - **Layout:**

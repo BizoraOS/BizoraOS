@@ -104,9 +104,14 @@ export interface Page {
  */
 // prettier-ignore
 export const PAGES = {
+  approvals:      { path: "/approvals", status: "mvp" },
+  /** "Add customer" opens the new-customer dialog on the list (?new=1). */
+  addCustomer:    { path: "/customers", status: "mvp" },
   customer:       { path: "/customers/:id", status: "mvp" },
   invoice:        { path: "/invoices/:id", status: "mvp" },
   newInvoice:     { path: "/invoices/new", status: "mvp" },
+  /** "Request payment": a new invoice to send straight away (?request=1). */
+  requestPayment: { path: "/invoices/new", status: "mvp" },
   notifications:  { path: "/notifications", status: "mvp" },
   profile:        { path: "/settings/profile", status: "mvp" },
   settings:       { path: "/settings/business", status: "mvp", minimum: "admin" },

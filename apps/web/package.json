@@ -19,6 +19,7 @@
     "@stellaros/types": "workspace:*",
     "@stellaros/ui": "workspace:*",
     "@stellaros/utils": "workspace:*",
+    "@tanstack/react-query": "catalog:",
     "firebase": "catalog:",
     "lucide-react": "catalog:",
     "next": "catalog:",
