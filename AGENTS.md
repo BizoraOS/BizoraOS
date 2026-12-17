@@ -88,6 +88,7 @@ reference them with `"catalog:"` and never hardcode a version. Rust crates and
 | Git hooks        | Husky + lint-staged + commitlint                                     | 9.1.7 / 17.6.3 / 21.3.0   |
 | Local Firebase   | Emulator Suite via `firebase-tools` (needs Java 21+)                 | 15.38.1                   |
 | Forms / charts   | react-hook-form / recharts                                           | 7.93.0 / 3.8.0            |
+| Data fetching    | TanStack Query (`@tanstack/react-query`, web)                        | 5.108.7                   |
 
 **TypeScript note:** TypeScript 7 (the native Go compiler) has no JavaScript
 API yet, and typescript-eslint (`<6.1.0`) and Next.js's build-time type check
@@ -389,7 +390,12 @@ Read from the code, not the roadmap. Update this section when it changes.
   `components/app-shell/nav.ts`; only items with `status: "live"` are shown.
 - `pnpm seed` (`scripts/seed.ts`): one demo business in the emulators with an
   owner login, 20 customers, 8 products, 50 invoices in every status, 28
-  payments (2 unmatched) and their transactions, and 7 notifications.
+  payments (2 unmatched) and their transactions, a failed withdrawal, an agent
+  run waiting for approval, and 7 notifications.
+- Dashboard home (`/dashboard`) on `GET /v1/dashboard/summary`: four stat
+  cards with the change vs last month, "Needs your attention", and quick
+  actions (hidden until their pages exist). TanStack Query on the web; each
+  widget loads and fails on its own.
 - Playwright e2e against the emulators (`apps/web/e2e`): sign up, verify,
   onboard, dashboard, sign out, `returnTo`, 404, and a non-member calling
   another business's API (403). Not in CI yet (needs the emulators).
@@ -400,7 +406,6 @@ Read from the code, not the roadmap. Update this section when it changes.
 - `/onboarding` step 3 shows the USDC wallet as "Coming next" with "Skip for
   now"; the done screen marks the wallet and inventory steps "Soon". No wallet
   can be created yet.
-- `/dashboard` is a placeholder (`EmptyState`) behind the business gate.
 - Logo upload is implemented but untested: it needs bucket CORS and
   service-account signing (`docs/architecture/google-cloud.md`).
 - The Vertex AI client is configured; there is no agent code.
