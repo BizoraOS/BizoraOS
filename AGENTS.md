@@ -385,6 +385,13 @@ Read from the code, not the roadmap. Update this section when it changes.
   `/activity` (live Firestore listener plus infinite scroll). Only
   `business.created` is logged so far; each new module calls `AuditService`.
   Feed rows link to a record only once its page exists (`RECORD_LINKS`).
+- Wallets ([ADR 0008](docs/decisions/0008-business-wallet-custody.md)):
+  `POST /v1/wallets` (managed: KMS envelope encryption, Friendbot, USDC
+  trustline), `POST /v1/wallets/connect/challenge` and `POST /v1/wallets/connect`
+  (Freighter through the Stellar Wallets Kit, SEP-10 style challenge), and
+  `GET /v1/wallets`, all owner-only and testnet-only. Only `SigningService`
+  decrypts keys. Onboarding step 3 creates or connects the wallet. Tests prove
+  no secret reaches a response or a log line.
 - Playwright e2e against the emulators (`apps/web/e2e`): sign up, verify,
   onboard, dashboard, sign out, `returnTo`, 404, and a non-member calling
   another business's API (403). Not in CI yet (needs the emulators).
@@ -392,9 +399,12 @@ Read from the code, not the roadmap. Update this section when it changes.
 
 **Half done:**
 
-- `/onboarding` step 3 shows the USDC wallet as "Coming next" with "Skip for
-  now"; the done screen marks the wallet and inventory steps "Soon". No wallet
-  can be created yet.
+- The onboarding done screen still marks the wallet step "Coming next" and
+  "Soon", even right after a wallet was set up. There is no `/wallet` page.
+- Managed wallets need real Cloud KMS (no emulator): set Application Default
+  Credentials for a project with the `scripts/gcp-setup.sh` key ring. Not yet
+  run against real KMS or testnet. No balance refresh, payout addresses or
+  withdrawals.
 - `/dashboard` is a placeholder (`EmptyState`) behind the business gate.
 - `useBusiness()` (the business switcher hook) exists; there is no switcher UI
   or app shell (sidebar, top bar).
@@ -402,7 +412,7 @@ Read from the code, not the roadmap. Update this section when it changes.
   service-account signing (`docs/architecture/google-cloud.md`).
 - The Vertex AI client is configured; there is no agent code.
 - The API Dockerfile exists; there is no Cloud Run deploy or CD workflow.
-- Not built: customers, invoices, `/pay`, payment detection, wallets,
+- Not built: customers, invoices, `/pay`, payment detection,
   transactions, notifications, agents, `RecentAuthGuard`, idempotency keys,
   App Check.
 
@@ -413,8 +423,7 @@ Read from the code, not the roadmap. Update this section when it changes.
 - Links to pages that don't exist: `/legal/terms` and `/legal/privacy` on
   `/signup`; `/invoices/new` and `/settings/team` on the onboarding done
   screen.
-- The onboarding wallet step and the done screen's "Soon" items are
-  placeholders on the demo path.
+- The done screen's "Soon" items are placeholders on the demo path.
 
 **Local setup gotchas:**
 

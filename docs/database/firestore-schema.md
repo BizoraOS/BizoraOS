@@ -56,6 +56,7 @@ of truth; the API syncs claims from them.
 | [invoices](#invoices)                       | `businesses/{b}/invoices/{id}`                          | M           | API                      | ✓ (drafts)  |
 | [payments](#payments)                       | `businesses/{b}/payments/{operationId}`                 | A           | API                      |             |
 | [wallets](#wallets)                         | `businesses/{b}/wallets/{id}`                           | A           | API                      | ✓           |
+| [wallet_challenges](#wallet_challenges)     | `businesses/{b}/wallet_challenges/{hash}`               | —           | API                      |             |
 | [wallet_secrets](#wallet_secrets)           | `wallet_secrets/{walletId}`                             | —           | API                      |             |
 | [transactions](#transactions)               | `businesses/{b}/transactions/{id}`                      | A           | API                      |             |
 | [products](#products)                       | `businesses/{b}/products/{id}`                          | M           | API                      | ✓           |
@@ -478,6 +479,23 @@ Horizon operation id, so applying a payment twice is a no-op.
 ```
 
 **Access:** read A. Write API. **Indexes:** none.
+
+## wallet_challenges
+
+**Path:** `businesses/{businessId}/wallet_challenges/{hash}`. **Schema:** `WalletChallengeSchema`.
+A wallet-ownership challenge for `POST /v1/wallets/connect` ([ADR 0008](../decisions/0008-business-wallet-custody.md)).
+The id is the challenge transaction's hex hash, which a signature doesn't change.
+
+| Field        | Type              | Notes                                            |
+| ------------ | ----------------- | ------------------------------------------------ |
+| `businessId` | BusinessId        |                                                  |
+| `publicKey`  | `G…`              | The wallet that must sign                        |
+| `network`    | `testnet`         |                                                  |
+| `expiresAt`  | timestamp         | Five minutes after issue (the time bounds)       |
+| `usedAt`     | timestamp \| null | Set in the same transaction that adds the wallet |
+| audit        |                   |                                                  |
+
+**Access:** none on the client (no rule). Write API. **Indexes:** none.
 
 ## wallet_secrets
 

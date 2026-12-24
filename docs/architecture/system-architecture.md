@@ -309,6 +309,11 @@ Agent guardrails ([full design](../agents/agents.md)):
 
 ## 5. Wallet key custody
 
+Implemented as described in [ADR 0008](../decisions/0008-business-wallet-custody.md),
+which also lists where the build differs from this section (Friendbot instead of
+the sponsor account on testnet, synchronous provisioning, connected wallets now)
+and the risks of custodial keys.
+
 **Custodial (MVP, [ADR 0005](../decisions/0005-stellar-key-custody.md)):**
 
 - At onboarding the API generates a Stellar keypair per business. The secret
@@ -329,7 +334,7 @@ Agent guardrails ([full design](../agents/agents.md)):
   secret never leaves KMS at all. If it is supported in our region with HSM
   protection, prefer it over envelope decryption.
 
-**User-connected wallets (optional, post-MVP):**
+**User-connected wallets (built early, ADR 0008):**
 
 - An owner can connect **Freighter**. The API stores only the public key and
   verifies ownership with a signed challenge (SEP-10 style).
