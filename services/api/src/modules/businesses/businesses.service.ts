@@ -8,7 +8,6 @@ import {
   NotFoundException,
 } from "@nestjs/common";
 import {
-  type AuditLog,
   type Business,
   type BusinessResource,
   BusinessResourceSchema,
@@ -29,6 +28,7 @@ import {
   datesToIsoStrings,
   timestampsToDates,
 } from "../../common/firestore/timestamps.js";
+import { AuditService, userActor } from "../audit/audit.service.js";
 import { CustomClaimsService } from "../auth/custom-claims.service.js";
 import { FIRESTORE } from "../firebase/firebase.tokens.js";
 import { MeService } from "../me/me.service.js";
@@ -52,6 +52,7 @@ export class BusinessesService {
     @Inject(FIRESTORE) private readonly db: Firestore,
     @Inject(MeService) private readonly me: MeService,
     @Inject(CustomClaimsService) private readonly claims: CustomClaimsService,
+    @Inject(AuditService) private readonly audit: AuditService,
   ) {}
 
   /**
@@ -113,15 +114,6 @@ export class BusinessesService {
       deletedAt: null,
       deletedBy: null,
     };
-    const auditLog: AuditLog = {
-      action: "business.created",
-      actor: caller.uid,
-      actorRole: "owner",
-      target: { type: "business", id },
-      requestId,
-      changes: { name: input.name },
-      ...audit,
-    };
 
     const userRef = this.db.doc(paths.user(caller.uid));
     const businessRef = this.db.doc(paths.business(id));
@@ -143,10 +135,14 @@ export class BusinessesService {
         this.db.doc(`${paths.inBusiness(id, "members")}/${caller.uid}`),
         member,
       );
-      transaction.create(
-        this.db.collection(paths.inBusiness(id, "auditLogs")).doc(createId()),
-        auditLog,
-      );
+      this.audit.write(transaction, id, {
+        action: "business.created",
+        actor: userActor(caller, "owner"),
+        target: { type: "business", id },
+        targetLabel: input.name,
+        requestId,
+        changes: { name: input.name },
+      });
       // Business ids are URL-safe, so the dotted field path is unambiguous.
       transaction.update(userRef, {
         [`memberships.${id}`]: "owner",

@@ -4,6 +4,7 @@ import type {
   AuthUser,
   BusinessContext,
 } from "../../common/auth/auth-context.js";
+import { AuditService } from "../audit/audit.service.js";
 import type { CustomClaimsService } from "../auth/custom-claims.service.js";
 import type { MeService } from "../me/me.service.js";
 import { BusinessesService, MAX_MEMBERSHIPS } from "./businesses.service.js";
@@ -95,6 +96,7 @@ describe("BusinessesService", () => {
       store.db,
       { ensureUser } as unknown as MeService,
       { syncMembershipClaims } as unknown as CustomClaimsService,
+      new AuditService(store.db),
     );
   });
 
@@ -124,7 +126,9 @@ describe("BusinessesService", () => {
       action: "business.created",
       actor: "uOwner123",
       actorRole: "owner",
+      actorName: "Adaeze",
       target: { type: "business", id },
+      targetLabel: "Adaeze Studio",
       requestId: "req-1",
     });
     expect(store.docs.get("users/uOwner123")).toMatchObject({

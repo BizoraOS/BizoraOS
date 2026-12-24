@@ -10,6 +10,7 @@ import { ZodValidationPipe } from "./common/pipes/zod-validation.pipe.js";
 import { AppConfigModule } from "./config/config.module.js";
 import { APP_CONFIG, type AppConfig } from "./config/env.js";
 import { loggerOptions } from "./config/logger.config.js";
+import { AuditModule } from "./modules/audit/audit.module.js";
 import { AuthModule } from "./modules/auth/auth.module.js";
 import { BusinessesModule } from "./modules/businesses/businesses.module.js";
 import { FirebaseModule } from "./modules/firebase/firebase.module.js";
@@ -35,6 +36,7 @@ import { MeModule } from "./modules/me/me.module.js";
     FirebaseModule,
     GcpModule,
     AuthModule,
+    AuditModule,
     HealthModule,
     MeModule,
     BusinessesModule,
