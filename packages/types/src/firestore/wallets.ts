@@ -34,6 +34,20 @@ export const WalletSchema = z.object({
 });
 export type Wallet = z.infer<typeof WalletSchema>;
 
+/**
+ * businesses/{businessId}/wallet_challenges/{hash}: API-only. A wallet-ownership
+ * challenge issued for POST /v1/wallets/connect, keyed by its transaction hash. Used once.
+ */
+export const WalletChallengeSchema = z.object({
+  businessId: BusinessIdSchema,
+  publicKey: StellarPublicKeySchema,
+  network: StellarNetworkSchema,
+  expiresAt: z.date(),
+  usedAt: z.date().nullable(),
+  ...AuditFieldsSchema.shape,
+});
+export type WalletChallenge = z.infer<typeof WalletChallengeSchema>;
+
 const base64 = z.string().regex(/^[A-Za-z0-9+/]+={0,2}$/, "Invalid base64");
 
 /**

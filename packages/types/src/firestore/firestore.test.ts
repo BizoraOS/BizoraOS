@@ -19,6 +19,7 @@ import {
   TransactionSchema,
   UserNotificationSchema,
   UserSchema,
+  WalletChallengeSchema,
   WalletSecretSchema,
   WalletSchema,
 } from "../index.js";
@@ -265,6 +266,18 @@ const examples = [
       rotatedAt: null,
       ...audit,
       createdBy: "system",
+    },
+  ],
+  [
+    "wallet_challenges",
+    WalletChallengeSchema,
+    {
+      businessId: "biz_lagos01",
+      publicKey: G,
+      network: "testnet",
+      expiresAt: at,
+      usedAt: null,
+      ...audit,
     },
   ],
   [

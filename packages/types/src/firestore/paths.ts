@@ -13,6 +13,7 @@ export const COLLECTIONS = {
   payments: "payments",
   wallets: "wallets",
   walletSecrets: "wallet_secrets",
+  walletChallenges: "wallet_challenges",
   transactions: "transactions",
   products: "products",
   inventoryMovements: "inventory_movements",
@@ -31,6 +32,7 @@ type BusinessCollection =
   | "invoices"
   | "payments"
   | "wallets"
+  | "walletChallenges"
   | "transactions"
   | "products"
   | "inventoryMovements"
