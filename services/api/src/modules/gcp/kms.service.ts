@@ -51,7 +51,8 @@ export class KmsService implements OnModuleDestroy {
     await this.client.close();
   }
 
-  private keyPath(key: KmsKeyName): string {
+  /** The key's full resource name, e.g. to record which key wrapped a data key. */
+  keyPath(key: KmsKeyName): string {
     return this.client.cryptoKeyPath(
       this.config.GCP_PROJECT_ID,
       this.config.KMS_LOCATION,

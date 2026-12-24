@@ -17,6 +17,7 @@ import { FirebaseModule } from "./modules/firebase/firebase.module.js";
 import { GcpModule } from "./modules/gcp/gcp.module.js";
 import { HealthModule } from "./modules/health/health.module.js";
 import { MeModule } from "./modules/me/me.module.js";
+import { WalletsModule } from "./modules/wallets/wallets.module.js";
 
 @Module({
   imports: [
@@ -40,6 +41,7 @@ import { MeModule } from "./modules/me/me.module.js";
     HealthModule,
     MeModule,
     BusinessesModule,
+    WalletsModule,
   ],
   providers: [
     { provide: APP_PIPE, useClass: ZodValidationPipe },
