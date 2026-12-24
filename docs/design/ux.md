@@ -84,6 +84,7 @@ Route groups follow `apps/web/src/app`: `(marketing)`, `(auth)` and
 | `/onboarding`                    | Business profile → USDC wallet → invite team | MVP      | new owner                | Steps stack; one per screen                        |
 | **App**                          |                                              |          |                          |                                                    |
 | `/dashboard`                     | Dashboard                                    | MVP      | All (balance: A)         | Cards stack, 1 column                              |
+| `/activity`                      | Activity feed: filters, infinite scroll      | MVP      | A                        | Filter tabs scroll sideways                        |
 | `/customers`                     | Customer list                                | MVP      | All                      | Table → list rows                                  |
 | `/customers/[id]`                | Customer detail                              | MVP      | All                      | Tabs become a segmented control                    |
 | `/invoices`                      | Invoice list                                 | MVP      | All                      | Table → list rows, filters in a sheet              |

@@ -779,13 +779,18 @@ An append-only transcript of a run, discriminated by `role`. All variants have
 ## audit_logs
 
 **Path:** `businesses/{businessId}/audit_logs/{logId}`. **Schema:** `AuditLogSchema`.
-Append-only record of security- and money-relevant actions.
+Append-only record of security- and money-relevant actions. Owners and admins
+also read it as the activity feed (`/activity`, the dashboard's Recent activity).
+Written only through `AuditService` in the API.
 
 | Field                | Type                  | Notes                                                        |
 | -------------------- | --------------------- | ------------------------------------------------------------ |
 | `action`             | dotted verb           | `invoice.sent`, `withdrawal.approved`, `member.role_changed` |
 | `actor`, `actorRole` | ActorId, Role \| null |                                                              |
+| `actorName`          | string \| null        | Display name at the time; null for system and agents         |
 | `target`             | EntityRef             |                                                              |
+| `targetLabel`        | string \| null        | How people refer to the target: `INV-0042`, `Acme Ltd`       |
+| `amount`             | Money \| null         | The amount the action is about                               |
 | `requestId`          | string \| null        | Matches API logs and `X-Request-Id`                          |
 | `changes`            | map \| null           | Small, non-secret summary; excluded from indexing            |
 | audit                |                       |                                                              |
@@ -795,7 +800,10 @@ Append-only record of security- and money-relevant actions.
   "action": "invoice.sent",
   "actor": "uOwner123",
   "actorRole": "owner",
+  "actorName": "Adaeze",
   "target": { "type": "invoice", "id": "inv_1" },
+  "targetLabel": "INV-0042",
+  "amount": { "amount": "120000", "currency": "USD" },
   "requestId": "plia06CLhL2GzjTZLeh3",
   "changes": { "status": { "from": "draft", "to": "sent" } },
   "createdAt": "…",
@@ -805,7 +813,8 @@ Append-only record of security- and money-relevant actions.
 ```
 
 **Access:** read A. Write API (never updated or deleted).
-**Indexes:** `action ASC, createdAt DESC`; `actor ASC, createdAt DESC`.
+**Indexes:** `action ASC, createdAt DESC`; `actor ASC, createdAt DESC`;
+`target.type ASC, createdAt DESC` (activity filter).
 
 ## Internal collections
 

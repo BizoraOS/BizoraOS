@@ -328,6 +328,19 @@ an audit log.
 | Post  | `POST /v1/ledger/entries/{id}/post` 🔑    | A    |                                                                                                                   | `LedgerEntry` (`posted`)                               | `ENTRY_NOT_DRAFT`, `PERIOD_CLOSED`      |
 | Post  | `POST /v1/ledger/entries/{id}/reverse` 🔑 | A    | `{ reason }`                                                                                                      | `201 LedgerEntry` (the reversing entry)                | `ENTRY_NOT_POSTED`, `ALREADY_REVERSED`  |
 
+### Activity
+
+| Phase | Endpoint           | Role | Request                                                                                        | Response                                             | Errors              |
+| ----- | ------------------ | ---- | ---------------------------------------------------------------------------------------------- | ---------------------------------------------------- | ------------------- |
+| MVP   | `GET /v1/activity` | A    | `ListActivityQuerySchema = ?type=invoice\|payment\|customer\|wallet\|agent_run&limit=&cursor=` | `{ data: ActivityItem[], nextCursor }`, newest first | `VALIDATION_FAILED` |
+
+`ActivityItem = apiResource(AuditLogSchema.pick({ action, actor, actorName, target, targetLabel, amount, createdAt }))`.
+The feed is the audit log: every module writes it through `AuditService`
+(`services/api/src/modules/audit`), in the same transaction as the change where
+there is one. Owners and admins only, like the `audit_logs` rule. The web keeps
+the newest items live with a Firestore listener on `audit_logs` and pages older
+ones through this endpoint. `type` filters on `target.type`.
+
 ### Reports
 
 | Phase | Endpoint                            | Role | Request                                                   | Response                                                                                                                                                                                               | Errors            |

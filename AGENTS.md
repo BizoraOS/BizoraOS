@@ -113,7 +113,7 @@ layout. Do not add new top-level folders without confirming first.
 │       └── src/          Imported via the @/ alias
 │           ├── app/          Routes only: (marketing), (auth), (dashboard) groups, onboarding, dev
 │           ├── components/   App-specific shared components (empty so far)
-│           ├── features/     Feature modules (UI + logic per domain): auth, onboarding, dashboard
+│           ├── features/     Feature modules (UI + logic per domain): activity, auth, onboarding, dashboard
 │           ├── lib/          api/ (fetch client), auth/, business/, firebase/; env.ts = validated env
 │           ├── hooks/        Shared React hooks (empty so far)
 │           ├── styles/       Global CSS (Tailwind entry)
@@ -121,7 +121,7 @@ layout. Do not add new top-level folders without confirming first.
 ├── services/
 │   └── api/              NestJS backend, deployed to Cloud Run (Dockerfile here)
 │       └── src/
-│           ├── modules/      One folder per feature: auth, businesses, firebase, gcp, health, me
+│           ├── modules/      One folder per feature: audit, auth, businesses, firebase, gcp, health, me
 │           ├── common/       filters, pipes, middleware, guards, interceptors, decorators
 │           ├── config/       env.ts (zod env schema), logger and app info
 │           └── main.ts       Bootstrap: helmet, CORS, request id, Swagger (non-prod)
@@ -379,6 +379,12 @@ Read from the code, not the roadmap. Update this section when it changes.
   (`/login?returnTo=`), the `(dashboard)` gate (signed in, verified, has a
   business), `useRole()` / `<RequireRole>`, 403 and 404 pages, `/login`,
   `/signup`, `/forgot-password`, `/verify-email` and the 4-step `/onboarding`.
+- Activity feed: `AuditService` (the only way to write `audit_logs`; it writes
+  inside the caller's transaction), `GET /v1/activity` (cursor pagination,
+  `?type=`, owners and admins), the dashboard's Recent activity card and
+  `/activity` (live Firestore listener plus infinite scroll). Only
+  `business.created` is logged so far; each new module calls `AuditService`.
+  Feed rows link to a record only once its page exists (`RECORD_LINKS`).
 - Playwright e2e against the emulators (`apps/web/e2e`): sign up, verify,
   onboard, dashboard, sign out, `returnTo`, 404, and a non-member calling
   another business's API (403). Not in CI yet (needs the emulators).
