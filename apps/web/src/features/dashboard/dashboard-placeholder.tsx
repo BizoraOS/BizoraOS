@@ -7,8 +7,9 @@ import { PageHeader } from "@stellaros/ui/components/page-header";
 import { LayoutDashboardIcon } from "lucide-react";
 import Link from "next/link";
 import { SignOutButton } from "@/components/sign-out-button";
+import { RecentActivityCard } from "@/features/activity/recent-activity-card";
 import { useBusiness } from "@/lib/business/business-provider";
-import { useRole } from "@/lib/business/require-role";
+import { RequireRole, useRole } from "@/lib/business/require-role";
 
 const ROLE_LABELS = {
   owner: "Owner",
@@ -49,6 +50,11 @@ export function DashboardPlaceholder() {
         title="Your dashboard is on its way"
         description="Invoices, payments and your balance will show here."
       />
+      <RequireRole minimum="admin">
+        <div className="mt-6">
+          <RecentActivityCard />
+        </div>
+      </RequireRole>
     </main>
   );
 }

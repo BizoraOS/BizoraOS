@@ -28,6 +28,7 @@ export const config = {
     "/onboarding/:path*",
     "/verify-email",
     "/dashboard/:path*",
+    "/activity/:path*",
     "/customers/:path*",
     "/invoices/:path*",
     "/payments/:path*",
