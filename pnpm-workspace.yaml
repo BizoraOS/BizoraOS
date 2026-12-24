@@ -6,6 +6,12 @@ packages:
 
 # Dependency install scripts. pnpm blocks unapproved ones; list each decision here.
 allowBuilds:
+  # Version-check script run by @reown/appkit (WalletConnect, via the Stellar Wallets
+  # Kit). Only warns about mismatched versions.
+  "@reown/appkit": false
+  # Optional native speed-ups for the "ws" websocket library (Wallets Kit's
+  # WalletConnect); ws falls back to JS without them.
+  bufferutil: false
   # Bakes FIREBASE_WEBAPP_CONFIG into the package for App Hosting auto-init; we
   # configure Firebase explicitly through validated env instead.
   "@firebase/util": false
@@ -16,10 +22,14 @@ allowBuilds:
   # Optional native regex for firebase-tools' Hosting server (superstatic), which falls
   # back to JS RegExp. Unused by the Firestore emulator; avoids a C++ build in CI.
   re2: false
+  # Optional native build; its own install script falls back to the JS implementation.
+  secp256k1: false
   # Agent-skills CLI pulled in by the shadcn CLI; nothing to build.
   skills: false
   # Prebuilt; its install script is not needed to bundle the libraries.
   tsdown: false
+  # See bufferutil: optional native speed-up for ws.
+  utf-8-validate: false
 
 # Single source of truth for shared dependency versions.
 # Workspaces reference these with "catalog:".
@@ -39,6 +49,7 @@ catalog:
   "@nestjs/swagger": 12.1.3
   "@nestjs/throttler": 6.8.0
   "@playwright/test": 1.66.0
+  "@creit.tech/stellar-wallets-kit": 2.8.0
   "@stellar/stellar-sdk": 17.5.0
   "@next/eslint-plugin-next": 16.5.0
   "@tailwindcss/postcss": 4.3.5

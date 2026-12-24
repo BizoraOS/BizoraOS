@@ -1,7 +1,6 @@
 "use client";
 
 import type { BusinessResource } from "@stellaros/types";
-import { Badge } from "@stellaros/ui/components/badge";
 import { Button } from "@stellaros/ui/components/button";
 import {
   Card,
@@ -15,6 +14,11 @@ import { GlobeIcon, Loader2Icon, ShieldCheckIcon, ZapIcon } from "lucide-react";
 import { useRef, useState } from "react";
 import { updateOnboarding } from "@/lib/api/businesses";
 import { apiErrorMessage } from "@/lib/api/error-message";
+import { createManagedWallet } from "@/lib/api/wallets";
+import {
+  connectFreighter,
+  WalletConnectError,
+} from "@/features/wallets/connect-freighter";
 
 const POINTS = [
   {
@@ -34,10 +38,12 @@ const POINTS = [
   },
 ] as const;
 
+type Action = "managed" | "connect" | "skip";
+
 /**
- * Step 3. Explains USDC without jargon (docs/design/ux.md, Crypto terms). Creating the
- * wallet ships in Phase 4, so for now the only way on is to skip; finishing this step
- * completes onboarding.
+ * Step 3. Explains USDC without jargon (docs/design/ux.md, Crypto terms), then sets up
+ * where USDC arrives: a wallet StellarOS manages, or the owner's own Freighter wallet
+ * (ADR 0008). Either, or skipping, completes onboarding.
  */
 export function PaymentsStep({
   business,
@@ -48,20 +54,32 @@ export function PaymentsStep({
   onBack: () => void;
   onFinished: (business: BusinessResource) => void;
 }) {
-  const [submitting, setSubmitting] = useState(false);
+  const [busy, setBusy] = useState<Action | null>(null);
   const [error, setError] = useState<string | null>(null);
   const inFlight = useRef(false);
+  const submitting = busy !== null;
 
-  async function skip() {
+  /** Runs `setUp` (if any), then finishes onboarding. */
+  async function finish(action: Action, setUp?: () => Promise<unknown>) {
     if (inFlight.current) return;
     inFlight.current = true;
-    setSubmitting(true);
+    setBusy(action);
     setError(null);
     try {
+      await setUp?.();
       onFinished(await updateOnboarding(business.id, { step: "done" }));
     } catch (caught) {
-      setError(apiErrorMessage(caught, "We couldn't save that. Try again."));
-      setSubmitting(false);
+      setError(
+        caught instanceof WalletConnectError
+          ? caught.message
+          : apiErrorMessage(
+              caught,
+              action === "skip"
+                ? "We couldn't save that. Try again."
+                : "We couldn't set up the wallet. Try again.",
+            ),
+      );
+      setBusy(null);
       inFlight.current = false;
     }
   }
@@ -93,20 +111,44 @@ export function PaymentsStep({
 
       <Card>
         <CardHeader>
-          <div className="flex flex-wrap items-center gap-2">
-            <CardTitle>Your USDC wallet</CardTitle>
-            <Badge variant="secondary">Coming next</Badge>
-          </div>
+          <CardTitle>Your USDC wallet</CardTitle>
           <CardDescription>
             A wallet managed by StellarOS, ready to receive USDC on your
-            invoices. We&apos;re finishing it now; you&apos;ll be able to set it
-            up from your dashboard. Until then, you can send invoices in US
-            dollars.
+            invoices. We set it up and turn on USDC for you. This runs on the
+            Stellar test network, so no real money moves.
           </CardDescription>
         </CardHeader>
-        <CardContent>
-          <Button type="button" size="lg" className="h-11 w-full" disabled>
-            Create my wallet
+        <CardContent className="flex flex-col gap-2">
+          <Button
+            type="button"
+            size="lg"
+            className="h-11 w-full"
+            disabled={submitting}
+            aria-busy={busy === "managed"}
+            onClick={() =>
+              void finish("managed", () => createManagedWallet(business.id))
+            }
+          >
+            {busy === "managed" && <Spinner />}
+            {busy === "managed"
+              ? "Setting up your wallet…"
+              : "Create my wallet"}
+          </Button>
+          <Button
+            type="button"
+            variant="ghost"
+            size="lg"
+            className="h-11 w-full"
+            disabled={submitting}
+            aria-busy={busy === "connect"}
+            onClick={() =>
+              void finish("connect", () => connectFreighter(business.id))
+            }
+          >
+            {busy === "connect" && <Spinner />}
+            {busy === "connect"
+              ? "Waiting for Freighter…"
+              : "Use my own Freighter wallet instead"}
           </Button>
         </CardContent>
       </Card>
@@ -130,18 +172,22 @@ export function PaymentsStep({
           size="lg"
           className="h-11 sm:min-w-40"
           disabled={submitting}
-          aria-busy={submitting}
-          onClick={() => void skip()}
+          aria-busy={busy === "skip"}
+          onClick={() => void finish("skip")}
         >
-          {submitting && (
-            <Loader2Icon
-              className="animate-spin motion-reduce:animate-none"
-              aria-hidden
-            />
-          )}
-          {submitting ? "Saving…" : "Skip for now"}
+          {busy === "skip" && <Spinner />}
+          {busy === "skip" ? "Saving…" : "Skip for now"}
         </Button>
       </div>
     </div>
+  );
+}
+
+function Spinner() {
+  return (
+    <Loader2Icon
+      className="animate-spin motion-reduce:animate-none"
+      aria-hidden
+    />
   );
 }
