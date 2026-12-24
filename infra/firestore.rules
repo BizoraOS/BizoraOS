@@ -91,5 +91,6 @@ service cloud.firestore {
     }
 
     // wallet_secrets/{walletId} and payment_refs/{reference}: API only (no rule, so denied).
+    // businesses/{b}/wallet_challenges/{hash} has no rule either: API only.
   }
 }

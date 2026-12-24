@@ -313,11 +313,17 @@ describe("admin and owner", () => {
 });
 
 describe("API-only collections", () => {
-  it("nobody reads wallet secrets, payment refs or counters, not even the owner", async () => {
+  it("nobody reads wallet secrets, wallet challenges, payment refs or counters, not even the owner", async () => {
     for (const identity of [OWNER, ADMIN, MEMBER, OUTSIDER, undefined]) {
       const client = db(identity);
       await assertFails(getDoc(doc(client, paths.walletSecret("wal_1"))));
       await assertFails(getDocs(collection(client, COLLECTIONS.walletSecrets)));
+      await assertFails(
+        getDoc(doc(client, `${paths.inBusiness(BIZ, "walletChallenges")}/c1`)),
+      );
+      await assertFails(
+        getDocs(collection(client, paths.inBusiness(BIZ, "walletChallenges"))),
+      );
       await assertFails(getDoc(doc(client, paths.paymentRef("SOS-7K3F9Q2M"))));
       await assertFails(
         getDoc(doc(client, `${paths.inBusiness(BIZ, "counters")}/d1`)),
