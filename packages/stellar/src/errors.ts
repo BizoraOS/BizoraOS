@@ -7,7 +7,10 @@ export type StellarErrorCode =
   | "SIMULATION_FAILED"
   | "SUBMISSION_FAILED"
   | "TRANSACTION_FAILED"
-  | "TRANSACTION_TIMEOUT";
+  | "TRANSACTION_TIMEOUT"
+  | "CHALLENGE_INVALID"
+  | "CHALLENGE_EXPIRED"
+  | "SIGNATURE_INVALID";
 
 /**
  * Every error this package throws. `code` is stable for callers to branch on;
