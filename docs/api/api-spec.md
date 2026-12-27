@@ -246,6 +246,10 @@ Admins may only invite or remove **members**. Only the owner manages admins.
 | MVP   | `GET /v1/invoices/{id}/pdf`        | M    |                                                                                                                                                                                                     | `{ url, expiresAt }` (signed Cloud Storage URL, 5 minutes)                           | `PDF_NOT_READY`                                                                       |
 | Post  | `POST /v1/invoices/{id}/duplicate` | M    |                                                                                                                                                                                                     | `201 Invoice` (new draft)                                                            |                                                                                       |
 
+**As built (hackathon):** send does not queue a PDF or an email; the owner
+shares the payment link. Only USDC invoices get a `paymentReference`, so only
+they can be paid on `/pay`.
+
 Status transitions are API-only:
 `draft → sent → partially_paid → paid`, `sent | partially_paid → overdue`
 (by job), and `draft | sent | overdue → void`.

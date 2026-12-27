@@ -240,6 +240,14 @@
   "fieldOverrides": [
     {
       "collectionGroup": "invoices",
+      "fieldPath": "publicLinkId",
+      "indexes": [
+        { "order": "ASCENDING", "queryScope": "COLLECTION" },
+        { "order": "ASCENDING", "queryScope": "COLLECTION_GROUP" }
+      ]
+    },
+    {
+      "collectionGroup": "invoices",
       "fieldPath": "lineItems",
       "indexes": []
     },

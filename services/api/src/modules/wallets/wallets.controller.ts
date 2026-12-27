@@ -14,7 +14,6 @@ import {
   type WalletResource,
 } from "@stellaros/types";
 import type { Request } from "express";
-import { z } from "zod";
 import type {
   AuthUser,
   BusinessContext,
@@ -23,15 +22,11 @@ import { CurrentBusiness } from "../../common/decorators/current-business.decora
 import { CurrentUser } from "../../common/decorators/current-user.decorator.js";
 import { Roles } from "../../common/decorators/roles.decorator.js";
 import { Sensitive } from "../../common/decorators/sensitive.decorator.js";
+import { IdParamsDto } from "../../common/pipes/id-params.js";
 import { zodDto } from "../../common/pipes/zod-dto.js";
 import { WalletsService } from "./wallets.service.js";
 
 class CreateWalletDto extends zodDto(CreateWalletRequestSchema) {}
-class WalletParamsDto extends zodDto(
-  z.strictObject({
-    id: z.string().regex(/^[A-Za-z0-9_-]{1,128}$/, "Invalid id"),
-  }),
-) {}
 
 @ApiTags("wallets")
 @ApiBearerAuth()
@@ -68,7 +63,7 @@ export class WalletsController {
   @Roles("admin")
   get(
     @CurrentBusiness() business: BusinessContext,
-    @Param() { id }: WalletParamsDto,
+    @Param() { id }: IdParamsDto,
   ): Promise<WalletResource> {
     return this.wallets.get(business, id);
   }
@@ -78,7 +73,7 @@ export class WalletsController {
   @HttpCode(200)
   refresh(
     @CurrentBusiness() business: BusinessContext,
-    @Param() { id }: WalletParamsDto,
+    @Param() { id }: IdParamsDto,
   ): Promise<WalletResource> {
     return this.wallets.refresh(business, id);
   }

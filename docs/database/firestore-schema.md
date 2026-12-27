@@ -18,7 +18,7 @@
 
 | Rule               | Detail                                                                                                                                                                                                               |
 | ------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Tenancy**        | Business-owned data lives under `businesses/{businessId}/…`. The two top-level API-only collections (`wallet_secrets`, `payment_refs`) and user notifications carry a `businessId` field.                            |
+| **Tenancy**        | Business-owned data lives under `businesses/{businessId}/…`. The top-level API-only collections (`wallet_secrets`, `payment_refs`, `payment_cursors`) and user notifications carry a `businessId` field.             |
 | **Naming**         | Collections are `snake_case`; fields are `camelCase`. Paths are built with `paths` / `COLLECTIONS` from `@stellaros/types`, never by hand.                                                                           |
 | **Money**          | `Money = { amount: string, currency: string }`. `amount` is integer **minor units** (`"240000"` USD = $2,400.00; `"10000000"` USDC = 1 USDC, 7 decimals). Never a float. Arithmetic goes through `@stellaros/utils`. |
 | **Quantities**     | Invoice quantities are decimal strings up to 3 places (`"2.5"` hours); stock is whole integers.                                                                                                                      |
@@ -811,10 +811,11 @@ Append-only record of security- and money-relevant actions.
 
 ## Internal collections
 
-| Collection                       | Schema             | Fields                                        | Purpose                                                                           |
-| -------------------------------- | ------------------ | --------------------------------------------- | --------------------------------------------------------------------------------- |
-| `businesses/{b}/counters/{name}` | `CounterSchema`    | `value: int` + audit                          | Gapless invoice numbers, incremented in the same transaction as the invoice write |
-| `payment_refs/{reference}`       | `PaymentRefSchema` | `businessId`, `invoiceId`, `walletId` + audit | Memo → invoice lookup for the payments watcher                                    |
+| Collection                       | Schema                | Fields                                                       | Purpose                                                                                                                               |
+| -------------------------------- | --------------------- | ------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------- |
+| `businesses/{b}/counters/{name}` | `CounterSchema`       | `value: int` + audit                                         | Gapless invoice numbers, incremented in the same transaction as the invoice write                                                     |
+| `payment_refs/{reference}`       | `PaymentRefSchema`    | `businessId`, `invoiceId`, `walletId` + audit                | Memo → invoice lookup for the payments watcher                                                                                        |
+| `payment_cursors/{walletId}`     | `PaymentCursorSchema` | `businessId`, `walletId`, `publicKey`, `pagingToken` + audit | Wallets the payments watcher follows (created when a wallet's first USDC invoice is sent) and the Horizon paging token applied so far |
 
 **Access:** no client access. API only. **Indexes:** none (lookups by id).
 
@@ -825,7 +826,7 @@ Append-only record of security- and money-relevant actions.
 - **No client writes** to tenant data. The only client writes are
   `users/{uid}.preferences` and setting `readAt` on your own notifications.
 - Anything without an `allow` is denied: `wallet_secrets`, `payment_refs`,
-  `counters`.
+  `payment_cursors`, `counters`.
 - Tests (`pnpm --filter @stellaros/infra test`, requires Java 21) cover an
   unauthenticated user, a non-member (a member of another business), a member,
   an admin and an owner, including list queries and attempted writes.

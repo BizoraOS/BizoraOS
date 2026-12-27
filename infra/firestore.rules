@@ -90,6 +90,7 @@ service cloud.firestore {
       // counters/{name}: API only (no rule, so denied).
     }
 
-    // wallet_secrets/{walletId} and payment_refs/{reference}: API only (no rule, so denied).
+    // wallet_secrets/{walletId}, payment_refs/{reference} and payment_cursors/{walletId}:
+    // API only (no rule, so denied).
   }
 }

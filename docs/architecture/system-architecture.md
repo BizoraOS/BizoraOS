@@ -357,6 +357,14 @@ Target: an invoice shows **Paid within 10 s** of ledger close (PRD 3.3/4.1).
 3. **On-demand check:** "I've paid" on the payment page triggers a targeted
    lookup for that account.
 
+**As built (hackathon, no Cloud Run):** the fast path and the safety net are one
+polling loop inside the API (`services/api/src/modules/payments`), every
+`PAYMENT_WATCHER_INTERVAL_MS` (default 5 s) for each wallet in
+`payment_cursors`, resuming from the stored paging token. A sleeping or
+restarted host catches up on its first tick. "I've paid" calls the same sync.
+Payment and transaction documents are keyed by the Horizon operation id, and
+the transaction document is the "already applied" marker.
+
 **Applying a payment** (shared code, all three paths):
 
 - Accept only `payment` and `path_payment_strict_receive` operations into the

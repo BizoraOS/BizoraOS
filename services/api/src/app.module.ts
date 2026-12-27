@@ -12,10 +12,14 @@ import { APP_CONFIG, type AppConfig } from "./config/env.js";
 import { loggerOptions } from "./config/logger.config.js";
 import { AuthModule } from "./modules/auth/auth.module.js";
 import { BusinessesModule } from "./modules/businesses/businesses.module.js";
+import { CustomersModule } from "./modules/customers/customers.module.js";
 import { FirebaseModule } from "./modules/firebase/firebase.module.js";
 import { GcpModule } from "./modules/gcp/gcp.module.js";
 import { HealthModule } from "./modules/health/health.module.js";
+import { InvoicesModule } from "./modules/invoices/invoices.module.js";
 import { MeModule } from "./modules/me/me.module.js";
+import { PaymentsModule } from "./modules/payments/payments.module.js";
+import { PublicPayModule } from "./modules/public-pay/public-pay.module.js";
 import { WalletsModule } from "./modules/wallets/wallets.module.js";
 
 @Module({
@@ -40,6 +44,10 @@ import { WalletsModule } from "./modules/wallets/wallets.module.js";
     MeModule,
     BusinessesModule,
     WalletsModule,
+    CustomersModule,
+    InvoicesModule,
+    PaymentsModule,
+    PublicPayModule,
   ],
   providers: [
     { provide: APP_PIPE, useClass: ZodValidationPipe },

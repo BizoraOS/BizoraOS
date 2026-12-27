@@ -53,6 +53,8 @@ export const envSchema = z
 
     // Stellar (packages/stellar). Selects Horizon, RPC, passphrase and the USDC issuer.
     STELLAR_NETWORK: StellarNetworkSchema.default("testnet"),
+    /** How often the payment watcher polls Horizon, in ms; 0 turns it off. */
+    PAYMENT_WATCHER_INTERVAL_MS: z.coerce.number().int().min(0).default(5_000),
     /**
      * Testnet only (ADR 0008). Base64 of 32 random bytes that wraps wallet data keys
      * instead of Cloud KMS. Unset means wallets use Cloud KMS.
