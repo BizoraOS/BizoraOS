@@ -56,3 +56,21 @@ describe("calculateInvoiceTotals", () => {
     ).toThrow(RangeError);
   });
 });
+
+describe("parseMoney", async () => {
+  const { parseMoney } = await import("./money.js");
+  it("parses typed decimals exactly into minor units", () => {
+    expect(parseMoney("2,400.5", "USD")).toEqual(usd("240050"));
+    expect(parseMoney("19.99", "USD")).toEqual(usd("1999"));
+    expect(parseMoney("1.5", "USDC")).toEqual({
+      amount: "15000000",
+      currency: "USDC",
+    });
+  });
+  it("rejects too many decimals, negatives and junk", () => {
+    expect(parseMoney("1.999", "USD")).toBeNull();
+    expect(parseMoney("-1", "USD")).toBeNull();
+    expect(parseMoney("abc", "USD")).toBeNull();
+    expect(parseMoney("", "USD")).toBeNull();
+  });
+});

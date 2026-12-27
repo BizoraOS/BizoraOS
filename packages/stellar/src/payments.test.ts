@@ -18,3 +18,20 @@ describe("buildSep7PayUri", () => {
     );
   });
 });
+
+describe("paymentFailure", () => {
+  it("names the reasons a payer can fix", async () => {
+    const { paymentFailure } = await import("./usdc-payment.js");
+    const op = (code: string) => ({
+      transaction: "tx_failed",
+      operations: [code],
+    });
+    expect(paymentFailure(op("op_src_no_trust"))).toBe("PAYER_NO_USDC");
+    expect(paymentFailure(op("op_underfunded"))).toBe("INSUFFICIENT_USDC");
+    expect(paymentFailure(op("op_no_trust"))).toBe("DESTINATION_NO_TRUSTLINE");
+    expect(paymentFailure({ transaction: "tx_insufficient_balance" })).toBe(
+      "INSUFFICIENT_XLM_FOR_FEES",
+    );
+    expect(paymentFailure({ transaction: "tx_bad_seq" })).toBe("OTHER");
+  });
+});

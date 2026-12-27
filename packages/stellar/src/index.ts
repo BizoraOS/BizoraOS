@@ -8,3 +8,4 @@ export * from "./network.js";
 export * from "./payments.js";
 export * from "./transaction.js";
 export * from "./trustline.js";
+export * from "./usdc-payment.js";

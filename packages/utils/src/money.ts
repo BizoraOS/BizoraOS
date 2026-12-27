@@ -42,6 +42,23 @@ export function formatMoney(money: Money, locale = "en-US"): string {
   }).format(value);
 }
 
+/**
+ * A decimal string typed by a person -> Money, exactly: parseMoney("2,400.5", "USD")
+ * -> { amount: "240050", currency: "USD" }. Commas are ignored. Returns null for
+ * anything that isn't a non-negative number with at most the currency's decimals.
+ */
+export function parseMoney(input: string, currency: string): Money | null {
+  const digits = minorUnitDigits(currency);
+  const match = /^(\d+)(?:\.(\d*))?$/.exec(input.trim().replaceAll(",", ""));
+  if (!match) return null;
+  const [, whole = "0", fraction = ""] = match;
+  if (fraction.length > digits) return null;
+  const minor =
+    BigInt(whole) * 10n ** BigInt(digits) +
+    BigInt(fraction.padEnd(digits, "0") || "0");
+  return withAmount({ amount: "0", currency }, minor);
+}
+
 export function addMoney(a: Money, b: Money): Money {
   assertSameCurrency(a, b);
   return withAmount(a, BigInt(a.amount) + BigInt(b.amount));
