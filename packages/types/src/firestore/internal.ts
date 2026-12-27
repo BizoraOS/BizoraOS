@@ -17,3 +17,17 @@ export const PaymentRefSchema = z.object({
   ...AuditFieldsSchema.shape,
 });
 export type PaymentRef = z.infer<typeof PaymentRefSchema>;
+
+/**
+ * payment_cursors/{walletId}: API-only. Which wallets the payment watcher follows and the
+ * Horizon paging token it has applied up to, so a restart resumes without gaps.
+ */
+export const PaymentCursorSchema = z.object({
+  businessId: BusinessIdSchema,
+  walletId: z.string().min(1).max(128),
+  publicKey: z.string().regex(/^G[A-Z2-7]{55}$/),
+  /** Horizon paging token of the last applied operation; null = from the start. */
+  pagingToken: z.string().max(64).nullable(),
+  ...AuditFieldsSchema.shape,
+});
+export type PaymentCursor = z.infer<typeof PaymentCursorSchema>;

@@ -22,6 +22,7 @@ export const COLLECTIONS = {
   auditLogs: "audit_logs",
   counters: "counters",
   paymentRefs: "payment_refs",
+  paymentCursors: "payment_cursors",
 } as const;
 
 type BusinessCollection =
@@ -52,4 +53,6 @@ export const paths = {
   walletSecret: (walletId: string) =>
     `${COLLECTIONS.walletSecrets}/${walletId}`,
   paymentRef: (reference: string) => `${COLLECTIONS.paymentRefs}/${reference}`,
+  paymentCursor: (walletId: string) =>
+    `${COLLECTIONS.paymentCursors}/${walletId}`,
 } as const;

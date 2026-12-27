@@ -1,6 +1,12 @@
 // Hits the real Stellar testnet (Friendbot, Horizon, RPC), so it is slow and needs the
 // network. Excluded from `pnpm test` and CI; run with `pnpm --filter @stellaros/stellar test:testnet`.
-import { Address, Asset, Operation, scValToNative } from "@stellar/stellar-sdk";
+import {
+  Address,
+  Asset,
+  Memo,
+  Operation,
+  scValToNative,
+} from "@stellar/stellar-sdk";
 import { beforeAll, describe, expect, it } from "vitest";
 import {
   buildTransaction,
@@ -11,6 +17,7 @@ import {
   fundWithFriendbot,
   getNetworkConfig,
   hasTrustline,
+  listPayments,
   loadAccount,
   readBalances,
   simulateTransaction,
@@ -97,5 +104,58 @@ describe("testnet", { timeout: 90_000 }, () => {
       code: "SUBMISSION_FAILED",
       details: { resultCode: "txBadAuth" },
     });
+  });
+
+  it("lists an incoming asset payment with its memo, and resumes after it", async () => {
+    // A throwaway asset from our own issuer: listPayments doesn't filter by issuer.
+    const issuer = createKeypair();
+    await fundWithFriendbot(issuer.publicKey(), config);
+    const asset = new Asset("TEST", issuer.publicKey());
+
+    const trust = buildTransaction({
+      source: await loadAccount(horizon, keypair.publicKey()),
+      config,
+      operations: [Operation.changeTrust({ asset })],
+    });
+    trust.sign(keypair);
+    await submitTransaction(server, trust);
+
+    const pay = buildTransaction({
+      source: await loadAccount(horizon, issuer.publicKey()),
+      config,
+      operations: [
+        Operation.payment({
+          destination: keypair.publicKey(),
+          asset,
+          amount: "12.5",
+        }),
+      ],
+      memo: Memo.text("SOS-TEST1234"),
+    });
+    pay.sign(issuer);
+    const { hash } = await submitTransaction(server, pay);
+
+    const page = await listPayments(horizon, keypair.publicKey(), null);
+    const incoming = page.payments.filter((payment) => payment.isIncoming);
+    expect(incoming).toEqual([
+      expect.objectContaining({
+        txHash: hash,
+        from: issuer.publicKey(),
+        amount: "125000000",
+        assetCode: "TEST",
+        assetIssuer: issuer.publicKey(),
+        memo: "SOS-TEST1234",
+      }),
+    ]);
+    // Friendbot's create_account is listed too, but not as incoming.
+    expect(page.payments.length).toBeGreaterThan(incoming.length);
+
+    const after = await listPayments(
+      horizon,
+      keypair.publicKey(),
+      page.nextCursor,
+    );
+    expect(after.payments).toEqual([]);
+    expect(after.nextCursor).toBe(page.nextCursor);
   });
 });
