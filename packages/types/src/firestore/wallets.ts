@@ -39,24 +39,36 @@ const base64 = z.string().regex(/^[A-Za-z0-9+/]+={0,2}$/, "Invalid base64");
 /**
  * wallet_secrets/{walletId}: top level, API-only, denied to every client.
  * The Stellar secret seed is encrypted with a per-wallet data key (AES-256-GCM); the data key
- * is wrapped by Cloud KMS (ADR 0005). Decryption happens only inside the API.
+ * is wrapped by Cloud KMS (ADR 0005) or, on testnet only, by an environment master key
+ * (ADR 0008). Decryption happens only inside the API.
  */
-export const WalletSecretSchema = z.object({
-  businessId: BusinessIdSchema,
-  walletId: z.string().min(1).max(128),
-  publicKey: StellarPublicKeySchema,
-  algorithm: z.literal("AES-256-GCM"),
-  /** Full KMS key resource name used to wrap the data key. */
-  kmsKeyName: z
-    .string()
-    .regex(
-      /^projects\/[^/]+\/locations\/[^/]+\/keyRings\/[^/]+\/cryptoKeys\/[^/]+$/,
-    ),
-  wrappedDataKey: base64,
-  iv: base64,
-  ciphertext: base64,
-  authTag: base64,
-  rotatedAt: z.date().nullable(),
-  ...AuditFieldsSchema.shape,
-});
+export const WalletSecretSchema = z
+  .object({
+    businessId: BusinessIdSchema,
+    walletId: z.string().min(1).max(128),
+    publicKey: StellarPublicKeySchema,
+    algorithm: z.literal("AES-256-GCM"),
+    /** What wrapped the data key: Cloud KMS, or WALLET_MASTER_KEY (testnet only). */
+    wrappedWith: z.enum(["kms", "env"]),
+    /** Full KMS key resource name used to wrap the data key; null when wrappedWith is "env". */
+    kmsKeyName: z
+      .string()
+      .regex(
+        /^projects\/[^/]+\/locations\/[^/]+\/keyRings\/[^/]+\/cryptoKeys\/[^/]+$/,
+      )
+      .nullable(),
+    wrappedDataKey: base64,
+    iv: base64,
+    ciphertext: base64,
+    authTag: base64,
+    rotatedAt: z.date().nullable(),
+    ...AuditFieldsSchema.shape,
+  })
+  .refine(
+    (secret) => (secret.wrappedWith === "kms") === (secret.kmsKeyName !== null),
+    {
+      error: "kmsKeyName is required for KMS-wrapped keys and null otherwise",
+      path: ["kmsKeyName"],
+    },
+  );
 export type WalletSecret = z.infer<typeof WalletSecretSchema>;

@@ -1,4 +1,4 @@
-import { Keypair } from "@stellar/stellar-sdk";
+import { Keypair, type Transaction } from "@stellar/stellar-sdk";
 import { StellarError } from "./errors.js";
 import { createRpcServer, type NetworkConfig } from "./network.js";
 
@@ -8,6 +8,17 @@ import { createRpcServer, type NetworkConfig } from "./network.js";
  */
 export function createKeypair(): Keypair {
   return Keypair.random();
+}
+
+/**
+ * Signs `transaction` in place with a secret seed ("S…"). Call only after a human
+ * approved it, or for setup the owner asked for (e.g. a new wallet's USDC trustline).
+ */
+export function signWithSecret(
+  transaction: Transaction,
+  secretSeed: string,
+): void {
+  transaction.sign(Keypair.fromSecret(secretSeed));
 }
 
 export interface FundResult {

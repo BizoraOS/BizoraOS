@@ -53,7 +53,26 @@ export const envSchema = z
 
     // Stellar (packages/stellar). Selects Horizon, RPC, passphrase and the USDC issuer.
     STELLAR_NETWORK: StellarNetworkSchema.default("testnet"),
+    /**
+     * Testnet only (ADR 0008). Base64 of 32 random bytes that wraps wallet data keys
+     * instead of Cloud KMS. Unset means wallets use Cloud KMS.
+     */
+    WALLET_MASTER_KEY: z
+      .base64()
+      .refine((value) => Buffer.from(value, "base64").length === 32, {
+        error: "Expected base64 of exactly 32 bytes",
+      })
+      .optional(),
   })
+  .refine(
+    (env) =>
+      env.STELLAR_NETWORK !== "mainnet" || env.WALLET_MASTER_KEY === undefined,
+    {
+      error:
+        "WALLET_MASTER_KEY is for testnet only; mainnet wallets must use Cloud KMS",
+      path: ["WALLET_MASTER_KEY"],
+    },
+  )
   .refine(
     (env) =>
       env.NODE_ENV !== "production" ||
