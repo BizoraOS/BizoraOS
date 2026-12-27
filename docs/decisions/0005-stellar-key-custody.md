@@ -1,6 +1,6 @@
 # 0005. Keep Stellar signing keys server-side, encrypted with Cloud KMS, and require human approval to sign
 
-- **Status:** Accepted (not yet implemented)
+- **Status:** Accepted (partly implemented: key generation and encryption in `services/api/src/modules/wallets`; approval-gated signing not yet. On testnet the KMS step may be replaced by [ADR 0008](0008-testnet-wallet-master-key.md))
 - **Date:** 2026-12-06
 
 ## Context

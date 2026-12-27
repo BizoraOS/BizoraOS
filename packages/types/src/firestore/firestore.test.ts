@@ -256,6 +256,7 @@ const examples = [
       walletId: "wal_1",
       publicKey: G,
       algorithm: "AES-256-GCM",
+      wrappedWith: "kms",
       kmsKeyName:
         "projects/stellaros-staging/locations/europe-west1/keyRings/wallets/cryptoKeys/stellar-signing",
       wrappedDataKey: "CiQAbc+/de==",

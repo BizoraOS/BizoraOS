@@ -484,15 +484,16 @@ Horizon operation id, so applying a payment twice is a no-op.
 **Path:** `wallet_secrets/{walletId}` (top level, so no tenant-scoped rule can
 accidentally match it). **Schema:** `WalletSecretSchema`.
 
-| Field                                           | Type              | Notes                        |
-| ----------------------------------------------- | ----------------- | ---------------------------- |
-| `businessId`                                    | BusinessId        |                              |
-| `walletId`, `publicKey`                         | string, `G…`      | Cross-checked before signing |
-| `algorithm`                                     | `AES-256-GCM`     |                              |
-| `kmsKeyName`                                    | KMS resource name | Wraps the data key           |
-| `wrappedDataKey`, `iv`, `ciphertext`, `authTag` | base64            | The secret seed, encrypted   |
-| `rotatedAt`                                     | timestamp \| null |                              |
-| audit                                           |                   |                              |
+| Field                                           | Type              | Notes                         |
+| ----------------------------------------------- | ----------------- | ----------------------------- |
+| `businessId`                                    | BusinessId        |                               |
+| `walletId`, `publicKey`                         | string, `G…`      | Cross-checked before signing  |
+| `algorithm`                                     | `AES-256-GCM`     |                               |
+| `wrappedWith`                                   | `kms` \| `env`    | `env`: testnet only, ADR 0008 |
+| `kmsKeyName`                                    | KMS name \| null  | Wraps the data key (kms only) |
+| `wrappedDataKey`, `iv`, `ciphertext`, `authTag` | base64            | The secret seed, encrypted    |
+| `rotatedAt`                                     | timestamp \| null |                               |
+| audit                                           |                   |                               |
 
 ```json
 {
@@ -500,6 +501,7 @@ accidentally match it). **Schema:** `WalletSecretSchema`.
   "walletId": "wal_1",
   "publicKey": "GBX…",
   "algorithm": "AES-256-GCM",
+  "wrappedWith": "kms",
   "kmsKeyName": "projects/stellaros-staging/locations/europe-west1/keyRings/wallets/cryptoKeys/stellar-signing",
   "wrappedDataKey": "CiQA…",
   "iv": "…",

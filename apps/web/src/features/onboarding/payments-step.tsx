@@ -11,10 +11,18 @@ import {
   CardTitle,
 } from "@stellaros/ui/components/card";
 import { FieldError } from "@stellaros/ui/components/field";
-import { GlobeIcon, Loader2Icon, ShieldCheckIcon, ZapIcon } from "lucide-react";
+import {
+  CheckIcon,
+  GlobeIcon,
+  Loader2Icon,
+  ShieldCheckIcon,
+  ZapIcon,
+} from "lucide-react";
 import { useRef, useState } from "react";
 import { updateOnboarding } from "@/lib/api/businesses";
+import { ApiClientError } from "@/lib/api/client";
 import { apiErrorMessage } from "@/lib/api/error-message";
+import { createWallet, listWallets, refreshWallet } from "@/lib/api/wallets";
 
 const POINTS = [
   {
@@ -35,9 +43,9 @@ const POINTS = [
 ] as const;
 
 /**
- * Step 3. Explains USDC without jargon (docs/design/ux.md, Crypto terms). Creating the
- * wallet ships in Phase 4, so for now the only way on is to skip; finishing this step
- * completes onboarding.
+ * Step 3. Explains USDC without jargon (docs/design/ux.md, Crypto terms) and sets up the
+ * business's USDC wallet. Setup can fail or be skipped; either way the owner can go on,
+ * and finishing this step completes onboarding.
  */
 export function PaymentsStep({
   business,
@@ -51,6 +59,34 @@ export function PaymentsStep({
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const inFlight = useRef(false);
+  const [wallet, setWallet] = useState<WalletState>({ status: "idle" });
+  const walletId = useRef<string | null>(null);
+  const idempotencyKey = useRef<string | null>(null);
+
+  async function setUpWallet() {
+    if (wallet.status === "working" || wallet.status === "ready") return;
+    setWallet({ status: "working" });
+    try {
+      if (walletId.current === null) {
+        idempotencyKey.current ??= crypto.randomUUID();
+        walletId.current = await createOrFindWallet(
+          business.id,
+          idempotencyKey.current,
+        );
+      }
+      const result = await refreshWallet(business.id, walletId.current);
+      setWallet(
+        result.status === "active"
+          ? { status: "ready" }
+          : { status: "failed", message: SETUP_FAILED },
+      );
+    } catch (caught) {
+      setWallet({
+        status: "failed",
+        message: apiErrorMessage(caught, SETUP_FAILED),
+      });
+    }
+  }
 
   async function skip() {
     if (inFlight.current) return;
@@ -95,19 +131,49 @@ export function PaymentsStep({
         <CardHeader>
           <div className="flex flex-wrap items-center gap-2">
             <CardTitle>Your USDC wallet</CardTitle>
-            <Badge variant="secondary">Coming next</Badge>
+            {wallet.status === "ready" && (
+              <Badge variant="secondary">
+                <CheckIcon aria-hidden />
+                Ready
+              </Badge>
+            )}
           </div>
           <CardDescription>
             A wallet managed by StellarOS, ready to receive USDC on your
-            invoices. We&apos;re finishing it now; you&apos;ll be able to set it
-            up from your dashboard. Until then, you can send invoices in US
-            dollars.
+            invoices. Only owners can send money out, and only after confirming.
           </CardDescription>
         </CardHeader>
-        <CardContent>
-          <Button type="button" size="lg" className="h-11 w-full" disabled>
-            Create my wallet
-          </Button>
+        <CardContent className="flex flex-col gap-3">
+          <p role="status" aria-live="polite" className="text-sm">
+            {wallet.status === "working" &&
+              "We're setting up your USDC wallet so clients can pay you. This usually takes under 10 seconds."}
+            {wallet.status === "ready" && "Ready to receive USDC ✓"}
+          </p>
+          {wallet.status === "failed" && (
+            <FieldError>{wallet.message}</FieldError>
+          )}
+          {wallet.status !== "ready" && (
+            <Button
+              type="button"
+              size="lg"
+              className="h-11 w-full"
+              disabled={wallet.status === "working" || submitting}
+              aria-busy={wallet.status === "working"}
+              onClick={() => void setUpWallet()}
+            >
+              {wallet.status === "working" && (
+                <Loader2Icon
+                  className="animate-spin motion-reduce:animate-none"
+                  aria-hidden
+                />
+              )}
+              {wallet.status === "working"
+                ? "Setting up your wallet…"
+                : wallet.status === "failed"
+                  ? "Try again"
+                  : "Create my wallet"}
+            </Button>
+          )}
         </CardContent>
       </Card>
 
@@ -126,10 +192,10 @@ export function PaymentsStep({
         </Button>
         <Button
           type="button"
-          variant="outline"
+          variant={wallet.status === "ready" ? "default" : "outline"}
           size="lg"
           className="h-11 sm:min-w-40"
-          disabled={submitting}
+          disabled={submitting || wallet.status === "working"}
           aria-busy={submitting}
           onClick={() => void skip()}
         >
@@ -139,9 +205,45 @@ export function PaymentsStep({
               aria-hidden
             />
           )}
-          {submitting ? "Saving…" : "Skip for now"}
+          {submitting
+            ? "Saving…"
+            : wallet.status === "ready"
+              ? "Continue"
+              : "Skip for now"}
         </Button>
       </div>
     </div>
   );
+}
+
+type WalletState =
+  | { status: "idle" | "working" | "ready" }
+  | { status: "failed"; message: string };
+
+const SETUP_FAILED =
+  "We couldn't finish setting up your wallet. Try again, or continue and create invoices meanwhile.";
+
+/** The new wallet's id, or the existing one's if this business already has a wallet. */
+async function createOrFindWallet(
+  businessId: string,
+  idempotencyKey: string,
+): Promise<string> {
+  try {
+    const wallet = await createWallet(
+      businessId,
+      { label: "Main USDC wallet" },
+      idempotencyKey,
+    );
+    return wallet.id;
+  } catch (error) {
+    if (
+      !(error instanceof ApiClientError) ||
+      error.code !== "WALLET_LIMIT_REACHED"
+    ) {
+      throw error;
+    }
+    const existing = (await listWallets(businessId)).data[0];
+    if (existing === undefined) throw error;
+    return existing.id;
+  }
 }
