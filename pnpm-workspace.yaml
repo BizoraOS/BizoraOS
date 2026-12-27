@@ -39,12 +39,14 @@ catalog:
   "@nestjs/swagger": 12.1.3
   "@nestjs/throttler": 6.8.0
   "@playwright/test": 1.66.0
+  "@stellar/freighter-api": 6.0.2
   "@stellar/stellar-sdk": 17.5.0
   "@next/eslint-plugin-next": 16.5.0
   "@tailwindcss/postcss": 4.3.5
   "@tanstack/react-table": 8.21.3
   "@types/express": 5.0.6
   "@types/node": 26.6.11
+  "@types/qrcode": 1.5.6
   "@types/react": 19.3.3
   "@types/react-dom": 19.3.0
   class-variance-authority: 0.7.1
@@ -64,6 +66,7 @@ catalog:
   pino: 10.4.0
   pino-http: 11.0.0
   prettier: 3.10.2
+  qrcode: 1.5.4
   # 1.8.3 is younger than pnpm's minimum release age; stay one patch behind.
   radix-ui: 1.8.2
   react: 19.3.1

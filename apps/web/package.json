@@ -15,6 +15,7 @@
   },
   "dependencies": {
     "@hookform/resolvers": "catalog:",
+    "@stellar/freighter-api": "catalog:",
     "@stellaros/stellar": "workspace:*",
     "@stellaros/types": "workspace:*",
     "@stellaros/ui": "workspace:*",
@@ -22,6 +23,7 @@
     "firebase": "catalog:",
     "lucide-react": "catalog:",
     "next": "catalog:",
+    "qrcode": "catalog:",
     "react": "catalog:",
     "react-dom": "catalog:",
     "react-hook-form": "catalog:",
@@ -32,6 +34,7 @@
     "@stellaros/config": "workspace:*",
     "@tailwindcss/postcss": "catalog:",
     "@types/node": "catalog:",
+    "@types/qrcode": "catalog:",
     "@types/react": "catalog:",
     "@types/react-dom": "catalog:",
     "eslint": "catalog:",

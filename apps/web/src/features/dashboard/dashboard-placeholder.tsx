@@ -4,7 +4,7 @@ import { Badge } from "@stellaros/ui/components/badge";
 import { Button } from "@stellaros/ui/components/button";
 import { EmptyState } from "@stellaros/ui/components/empty-state";
 import { PageHeader } from "@stellaros/ui/components/page-header";
-import { LayoutDashboardIcon } from "lucide-react";
+import { FileTextIcon } from "lucide-react";
 import Link from "next/link";
 import { SignOutButton } from "@/components/sign-out-button";
 import { useBusiness } from "@/lib/business/business-provider";
@@ -45,9 +45,19 @@ export function DashboardPlaceholder() {
         }
       />
       <EmptyState
-        icon={LayoutDashboardIcon}
-        title="Your dashboard is on its way"
-        description="Invoices, payments and your balance will show here."
+        icon={FileTextIcon}
+        title="Get paid in USDC"
+        description="Create an invoice, share its payment link, and watch it flip to Paid the moment your client pays."
+        action={
+          <div className="flex flex-wrap justify-center gap-2">
+            <Button asChild variant="outline">
+              <Link href="/invoices">View invoices</Link>
+            </Button>
+            <Button asChild>
+              <Link href="/invoices/new">Create your first invoice</Link>
+            </Button>
+          </div>
+        }
       />
     </main>
   );
